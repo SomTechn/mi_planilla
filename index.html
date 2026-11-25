@@ -407,6 +407,21 @@ tr.disp-bloq td{opacity:.75}
 .sec-t{font-size:16px;margin:20px 0 10px;display:flex;gap:8px;align-items:center}
 .filtro-disp{max-width:320px}
 .det-otras summary{cursor:pointer;list-style:none}.det-otras summary::-webkit-details-marker{display:none}
+.ad-mes{margin-bottom:14px}
+.ad-mes>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--linea);border-radius:var(--r-m);padding:12px 16px}
+.ad-mes>summary::-webkit-details-marker{display:none}
+.ad-mes>summary>div:first-child{flex:1;min-width:0}
+.ad-mes[open]>summary{background:var(--suave);border-color:#C9DAF5}
+.ad-mn{font-size:16px}
+.ad-mt{text-align:right;display:flex;flex-direction:column;line-height:1.25}.ad-mt b{font-size:16px;white-space:nowrap}
+.ad-flecha{width:9px;height:9px;border-right:2px solid var(--gris);border-bottom:2px solid var(--gris);transform:rotate(-45deg);transition:transform .15s;flex:none;margin-left:4px}
+.ad-mes[open] .ad-flecha{transform:rotate(45deg)}
+.ad-grupo{margin:12px 0 0 14px}
+.ad-gh{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 2px 6px}
+.ad-gt{font-weight:600;font-size:14px}.ad-gs{font-size:13px;color:var(--gris);white-space:nowrap}.ad-gs b{color:var(--tinta)}
+.ad-otros .tscroll{opacity:.7}
+@media (min-width:641px){.ad-grupo table.t{table-layout:fixed}.ad-grupo table.t th:nth-child(1){width:110px}.ad-grupo table.t th:nth-child(2){width:40%}.ad-grupo table.t th:nth-child(4){width:150px}}
+@media (max-width:640px){.ad-grupo{margin-left:0}.ad-mes>summary{padding:12px}}
 @media (max-width:640px){.acceso-panel{flex-direction:column;align-items:stretch}.disp-acc{justify-content:flex-start}.filtro-disp{max-width:none}}
 .aviso-mk{background:#FFF4E5;border:1.5px solid #F5B041;color:#7A4A00;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.4}
 .espera-mk{position:fixed;inset:0;z-index:400;background:rgba(10,42,102,.94);display:grid;place-items:center;padding:24px;text-align:center;color:#fff}
@@ -2567,14 +2582,35 @@ async function detallePrestamo(p) {
 /* ===================== ADELANTOS ===================== */
 async function vAdelantos() {
   cargando();
-  const ad = await q(sb.from('pl_adelantos').select('*, pl_empleados(nombre), pl_periodos(nombre,estado)').order('fecha', { ascending: false }).limit(300));
+  const ad = await q(sb.from('pl_adelantos').select('*, pl_empleados(nombre), pl_periodos(nombre,estado,tipo,fecha_inicio,fecha_pago)').order('fecha', { ascending: false }).limit(300));
   const pend = ad.filter(a => !a.periodo_id && a.estado === 'aprobado');
   const porAut = ad.filter(a => a.estado === 'pendiente').length;
-  const m = shell(`<div class="miga"><a href="#/mis-solicitudes">Mis solicitudes</a></div><div class="top"><div><h1>Adelantos</h1><div class="muted small">Se descuentan en la planilla asignada${porAut ? ` · <a href="#/solicitudes">${porAut} por autorizar</a>` : ''}</div></div><div class="acc"><button class="btn pri" id="nuevo">${ICON.mas}Registrar adelanto</button></div></div>
+  // Agrupar: mes al que corresponde la planilla (o la fecha del adelanto si no tiene) → planilla
+  const meses = new Map();
+  for (const a of ad) {
+    const per = a.estado === 'aprobado' ? a.pl_periodos : null;
+    const mk = String((per && per.fecha_inicio) || a.fecha || '').slice(0, 7) || 'sin-fecha';
+    const gk = per ? 'p:' + a.periodo_id : a.estado === 'aprobado' ? 'sinplan' : a.estado === 'pendiente' ? 'pendiente' : 'otros';
+    if (!meses.has(mk)) meses.set(mk, new Map());
+    const gs = meses.get(mk);
+    if (!gs.has(gk)) gs.set(gk, { k: gk, per, items: [] });
+    gs.get(gk).items.push(a);
+  }
+  const ORD_G = { sinplan: 0, pendiente: 1, otros: 9 };
+  const ordG = (x, y) => (ORD_G[x.k] ?? 5) - (ORD_G[y.k] ?? 5) || String(y.per?.fecha_pago || '').localeCompare(String(x.per?.fecha_pago || '')) || String(x.per?.tipo || '').localeCompare(String(y.per?.tipo || ''));
+  const sumA = xs => xs.filter(a => a.estado === 'aprobado').reduce((s, a) => s + +a.monto, 0);
+  const nMes = mk => { const [y, mo] = mk.split('-'); const n = MESES[+mo - 1]; return n ? `${n[0].toUpperCase() + n.slice(1)} ${y}` : 'Sin fecha'; };
+  const filaAd = a => `<tr class="click" data-a="${a.id}"><td>${fc(a.fecha)}</td><td><b>${esc(a.pl_empleados?.nombre)}</b>${a.descripcion && a.descripcion !== 'Adelanto de salario' ? `<div class="tiny muted">${esc(a.descripcion)}</div>` : ''}</td><td>${a.estado !== 'aprobado' ? chipEstado(a.estado) + '<br>' : ''}<span class="small">${a.tipo === 'comisiones' ? 'Comisiones' : 'Salario'}</span><div class="tiny muted">${a.origen === 'empleado' ? (a.automatico ? 'Pedido por la app (automático)' : 'Pedido por la app') : 'Registrado por administración'}</div></td><td class="r num">${L(a.monto)}${a.estado === 'aprobado' ? (a.desembolsado_en ? '<div class="tiny" style="color:#0F7A43">entregado</div>' : '<div class="tiny" style="color:#8A6A00">por entregar</div>') : ''}</td></tr>`;
+  const tituloG = g => g.per ? `${esc(g.per.nombre)} ${g.per.estado === 'cerrada' ? '<span class="chip ok">descontado</span>' : '<span class="chip">por descontar</span>'}`
+    : { sinplan: 'Sin planilla asignada <span class="chip warn">asignar</span>', pendiente: 'Por autorizar', otros: 'Cancelados y rechazados' }[g.k];
+  const bloqueG = g => { const n = g.items.length, tot = sumA(g.items); return `<div class="ad-grupo${g.k === 'otros' ? ' ad-otros' : ''}"><div class="ad-gh"><div class="ad-gt">${tituloG(g)}</div><div class="ad-gs">${n} adelanto${n > 1 ? 's' : ''}${g.k === 'otros' ? '' : ` · <b class="num">${L(tot)}</b>`}</div></div>
+    <div class="tscroll"><table class="t"><thead><tr><th>Fecha</th><th>Empleado</th><th>Tipo</th><th class="r">Monto</th></tr></thead><tbody>${g.items.map(filaAd).join('')}</tbody></table></div></div>`; };
+  const listaMeses = [...meses.keys()].sort((x, y) => y.localeCompare(x));
+  const html = listaMeses.map((mk, i) => { const gs = [...meses.get(mk).values()].sort(ordG); const todos = gs.flatMap(g => g.items); const nPl = gs.filter(g => g.per).length;
+    return `<details class="ad-mes"${i < 2 ? ' open' : ''}><summary><div><b class="ad-mn">${nMes(mk)}</b><div class="tiny muted">${nPl} planilla${nPl === 1 ? '' : 's'} · ${todos.length} adelanto${todos.length === 1 ? '' : 's'}</div></div><div class="ad-mt"><span class="tiny muted">Total</span><b class="num">${L(sumA(todos))}</b></div><span class="ad-flecha" aria-hidden="true"></span></summary>${gs.map(bloqueG).join('')}</details>`; }).join('');
+  const m = shell(`<div class="miga"><a href="#/mis-solicitudes">Mis solicitudes</a></div><div class="top"><div><h1>Adelantos</h1><div class="muted small">Agrupados por mes y por la planilla en que se descuentan${porAut ? ` · <a href="#/solicitudes">${porAut} por autorizar</a>` : ''}</div></div><div class="acc"><button class="btn pri" id="nuevo">${ICON.mas}Registrar adelanto</button></div></div>
     ${pend.length ? `<div class="err" style="background:#FFF6CC;color:#6B5200;margin-bottom:12px">${pend.length} adelanto${pend.length > 1 ? 's' : ''} sin planilla asignada (${L(pend.reduce((s, a) => s + +a.monto, 0))}). Asígnalos para que se descuenten.</div>` : ''}
-    ${ad.length ? `<div class="tscroll"><table class="t"><thead><tr><th>Fecha</th><th>Empleado</th><th>Se descuenta en</th><th class="r">Monto</th></tr></thead><tbody>
-      ${ad.map(a => `<tr class="click" data-a="${a.id}"><td>${fc(a.fecha)}</td><td><b>${esc(a.pl_empleados?.nombre)}</b>${a.descripcion && a.descripcion !== 'Adelanto de salario' ? `<div class="tiny muted">${esc(a.descripcion)}</div>` : ''}</td><td>${a.estado !== 'aprobado' ? chipEstado(a.estado) : a.pl_periodos ? `${esc(a.pl_periodos.nombre)} ${a.pl_periodos.estado === 'cerrada' ? '<span class="chip ok">descontado</span>' : ''}` : '<span class="chip warn">Sin planilla</span>'}<div class="tiny muted">${a.tipo === 'comisiones' ? 'Comisiones' : 'Salario'}${a.origen === 'empleado' ? (a.automatico ? ' · pedido por la app (automático)' : ' · pedido por la app') : ''}</div></td><td class="r num">${L(a.monto)}${a.estado === 'aprobado' ? (a.desembolsado_en ? '<div class="tiny" style="color:#0F7A43">entregado</div>' : '<div class="tiny" style="color:#8A6A00">por entregar</div>') : ''}</td></tr>`).join('')}
-      </tbody></table></div>` : '<div class="vacio"><b>Sin adelantos</b>Registra los adelantos a medida que se entregan.</div>'}`);
+    ${ad.length ? html : '<div class="vacio"><b>Sin adelantos</b>Registra los adelantos a medida que se entregan.</div>'}`);
   $('#nuevo', m).onclick = () => editarAdelanto(null, null, vAdelantos);
   $$('tr[data-a]', m).forEach(tr => tr.onclick = () => { const a = ad.find(x => x.id === tr.dataset.a); if (a.estado === 'pendiente') { location.hash = '#/solicitudes'; return; } if (a.estado === 'rechazado') return toast('Este adelanto fue rechazado', true); if (a.pl_periodos?.estado === 'cerrada') return toast('Ya se descontó en una planilla cerrada', true); editarAdelanto(a, null, vAdelantos); });
 }
@@ -4903,7 +4939,7 @@ function htmlLiquidacion(e, r, impresion = false) {
 
 /* ===================== arranque ===================== */
 // Versión de esta copia de la app. Debe coincidir con version.json; al publicar una nueva se suben las dos.
-const APP_VERSION = '74';
+const APP_VERSION = '75';
 /* Actualización automática: la app revisa version.json (archivo pequeño) al abrir, al volver a la app y cada 15 minutos.
    Si hay una versión nueva: si la persona no está escribiendo ni tiene una ventana abierta, recarga sola;
    si está en medio de algo, muestra un aviso con el botón "Actualizar". */
