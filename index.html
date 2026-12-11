@@ -4768,6 +4768,7 @@ async function vCombustible(perId) {
   const [rows, emps, par] = await Promise.all([
     q(sb.from('pl_odometro').select('*').gte('fecha', rg.desde).lte('fecha', rg.hasta).order('fecha')),
     q(sb.from('pl_empleados').select('id,nombre,recibe_combustible').order('nombre')), parametros()]);
+  const cambios = await q(sb.from('pl_odometro_cambios').select('*').order('fecha', { ascending: false })).catch(() => []);
   const pagosC = await q(sb.from('pl_pagos_extra').select('*, pl_empleados(nombre)').eq('tipo', 'combustible').eq('periodo', per.id).order('numero'));
   const tarifa = +par.tarifa_km || 1.35;
   const ids = [...new Set([...emps.filter(e => e.recibe_combustible).map(e => e.id), ...rows.map(r => r.empleado_id)])];
@@ -4779,9 +4780,9 @@ async function vCombustible(perId) {
     <div class="panel" style="margin-bottom:14px"><h3 style="margin-bottom:4px">Comprobantes de combustible</h3><p class="small muted" style="margin:0 0 10px">Se paga aparte de la planilla, en efectivo, el ${fc(per.fecha_pago || per.fecha_fin)}. No aparece en el comprobante de salario.</p>${tablaPagosExtra(pagosC)}</div>
     ${ids.length ? ids.map(id => { const e = emps.find(x => x.id === id); const d = porEmp(id); const km = Object.values(d).reduce((a, x) => a + (x.inicio && x.fin ? +x.fin.lectura - +x.inicio.lectura : 0), 0);
       const fechas = []; for (let f = rg.desde; f <= rg.hasta; f = addDias(f, 1)) if (d[f] || pf(f).getDay() !== 0) fechas.push(f);
-      return `<div class="panel" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><h3>${esc(e?.nombre)}</h3><div style="text-align:right"><span class="num">${N(km)} km</span><div class="small muted">${L(Math.round(km * tarifa))}</div></div></div>
+      return `<div class="panel" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><div><h3>${esc(e?.nombre)}</h3><button class="lnk tiny" data-camodo="${id}">Cambio de odómetro</button></div><div style="text-align:right"><span class="num">${N(km)} km</span><div class="small muted">${L(Math.round(km * tarifa))}</div></div></div>
         <div style="overflow-x:auto"><table class="t"><thead><tr><th>Fecha</th><th>Inicio</th><th>Fin</th><th class="r">Km</th></tr></thead><tbody>
-        ${fechas.map(f => { const x = d[f] || {}; return `<tr><td>${DIAS_LARGO[pf(f).getDay()].slice(0, 3)} ${fc(f)}</td><td>${celda(x.inicio, id, f, 'inicio')}</td><td>${celda(x.fin, id, f, 'fin')}</td><td class="r num">${x.inicio && x.fin ? N(+x.fin.lectura - +x.inicio.lectura) : '—'}</td></tr>`; }).join('')}
+        ${fechas.map(f => { const x = d[f] || {}; const cam = cambios.find(c => c.empleado_id === id && c.fecha === f); return `<tr><td>${DIAS_LARGO[pf(f).getDay()].slice(0, 3)} ${fc(f)}${cam ? ` <button class="chip" data-vercam="${cam.id}" style="padding:0 6px;border:0;cursor:pointer" title="Ver el cambio de odómetro">odómetro nuevo</button>` : ''}</td><td>${celda(x.inicio, id, f, 'inicio')}</td><td>${celda(x.fin, id, f, 'fin')}</td><td class="r num">${x.inicio && x.fin ? N(+x.fin.lectura - +x.inicio.lectura) : '—'}</td></tr>`; }).join('')}
         </tbody></table></div></div>`; }).join('') : '<div class="vacio"><b>Nadie tiene combustible asignado</b>Marca “Recibe combustible” en la ficha del verificador.</div>'}`);
   $('#selp', m).onchange = e => location.hash = `#/combustible/${e.target.value}`;
   enlazarPagosExtra(m);
@@ -4799,6 +4800,31 @@ async function vCombustible(perId) {
       <div class="pie"><button class="btn pri">Guardar corrección</button></div></form>`);
     $('form', h.el).onsubmit = async e => { e.preventDefault(); const x = formData(e.target); try { await q(sb.from('pl_odometro').update({ lectura: +x.lectura, nota: x.nota, corregido: true }).eq('id', r.id)); h.cerrar(); toast('Lectura corregida'); vCombustible(per.id); } catch (er) { toast(errMsg(er), true); } };
   });
+  $$('[data-camodo]', m).forEach(b => b.onclick = () => {
+    const emp = b.dataset.camodo, e = emps.find(x => x.id === emp);
+    const ult = rows.filter(r => r.empleado_id === emp).sort((x, y) => x.fecha < y.fecha ? 1 : x.fecha > y.fecha ? -1 : (x.tipo === 'fin' ? -1 : 1))[0];
+    const prev = cambios.filter(c => c.empleado_id === emp);
+    const h = hoja('Cambio de odómetro', `<form><p class="small muted" style="margin:0">${esc(e?.nombre)}. Úsalo cuando a la moto le cambian el odómetro y las lecturas vuelven a empezar. Desde esa fecha el sistema solo compara con las lecturas del odómetro nuevo; los km de cada día se siguen calculando igual (fin − inicio).</p>
+      <label class="f">Primer día con el odómetro nuevo<input class="inp" type="date" name="fecha" value="${iso(hoyHN())}" max="${iso(hoyHN())}" required></label>
+      <label class="f">Última lectura del odómetro anterior (km)<input class="inp" type="number" step="0.1" min="0" name="ant" value="${ult ? +ult.lectura : ''}"></label>
+      <label class="f">Lectura inicial del odómetro nuevo (km)<input class="inp" type="number" step="0.1" min="0" name="nueva" value="0" required></label>
+      <label class="f">Motivo<input class="inp" name="nota" required placeholder="Ej.: se arruinó el odómetro y lo cambiaron en el taller"></label>
+      ${prev.length ? `<p class="small muted" style="margin:0">Cambios anteriores: ${prev.map(c => fc(c.fecha)).join(', ')}</p>` : ''}
+      <div class="pie"><button class="btn pri">Registrar cambio</button></div></form>`);
+    $('form', h.el).onsubmit = async ev => { ev.preventDefault(); const x = formData(ev.target);
+      try { await q(sb.from('pl_odometro_cambios').insert({ empleado_id: emp, fecha: x.fecha, lectura_anterior: x.ant === '' ? null : +x.ant, lectura_nueva: +x.nueva, nota: x.nota })); h.cerrar(); toast('Cambio de odómetro registrado'); vCombustible(per.id); }
+      catch (er) { toast(/duplicate|unique/i.test(errMsg(er)) ? 'Ya hay un cambio de odómetro en esa fecha' : errMsg(er), true); } };
+  });
+  $$('[data-vercam]', m).forEach(b => b.onclick = () => {
+    const c = cambios.find(x => x.id === b.dataset.vercam);
+    const h = hoja('Cambio de odómetro', `<p style="margin:0 0 6px">Desde el <b>${fc(c.fecha)}</b> usa un odómetro nuevo.</p>
+      <p class="small muted" style="margin:0 0 6px">Odómetro anterior: ${c.lectura_anterior != null ? N(c.lectura_anterior) + ' km' : 'sin dato'} · nuevo empezó en ${N(c.lectura_nueva)} km</p>
+      <p class="small muted" style="margin:0">${esc(c.nota || '')} · registrado ${fdt(c.registrado_en)}</p>
+      <div class="pie"><button class="btn borde" data-borrar>Quitar este cambio</button></div>`);
+    $('[data-borrar]', h.el).onclick = async () => {
+      if (!await confirmar('Quitar cambio de odómetro', 'Las lecturas se volverán a comparar con las del odómetro anterior. Úsalo solo si se registró por error.', 'Quitar')) return;
+      try { await q(sb.from('pl_odometro_cambios').delete().eq('id', c.id)); h.cerrar(); toast('Cambio quitado'); vCombustible(per.id); } catch (er) { toast(errMsg(er), true); } };
+  });
   $$('[data-add]', m).forEach(b => b.onclick = () => {
     const [emp, fecha, tipo] = b.dataset.add.split('|');
     const h = hoja('Agregar lectura', `<form><p class="small muted" style="margin:0">${tipo === 'inicio' ? 'Inicio' : 'Fin'} del ${fc(fecha)}. Queda marcada como agregada por administración (sin GPS).</p>
@@ -4810,7 +4836,7 @@ async function vCombustible(perId) {
 }
 
 /* ===================== ADMIN: historial ===================== */
-const TABLAS = { pl_empleados: 'Empleado', pl_periodos: 'Planilla', pl_asistencia: 'Asistencia', pl_adelantos: 'Adelanto', pl_prestamos: 'Préstamo', pl_prestamo_pagos: 'Abono a préstamo', pl_movimientos: 'Línea de planilla', pl_comprobantes: 'Comprobante', pl_vacaciones: 'Vacaciones', pl_odometro: 'Odómetro', pl_parametros: 'Ajuste', pl_admins: 'Administrador', pl_conceptos: 'Concepto', pl_supervisores: 'Supervisor', pl_plantillas: 'Plantilla de cálculo', pl_permisos: 'Permiso', pl_horas_extra: 'Horas extra', pl_constancias: 'Constancia', pl_marcajes: 'Marcaje', pl_horarios: 'Horario', pl_horario_plantillas: 'Plantilla de horario', pl_pagos_extra: 'Pago de combustible/depreciación', pl_constancia_solicitudes: 'Solicitud de constancia' };
+const TABLAS = { pl_empleados: 'Empleado', pl_periodos: 'Planilla', pl_asistencia: 'Asistencia', pl_adelantos: 'Adelanto', pl_prestamos: 'Préstamo', pl_prestamo_pagos: 'Abono a préstamo', pl_movimientos: 'Línea de planilla', pl_comprobantes: 'Comprobante', pl_vacaciones: 'Vacaciones', pl_odometro: 'Odómetro', pl_odometro_cambios: 'Cambio de odómetro', pl_parametros: 'Ajuste', pl_admins: 'Administrador', pl_conceptos: 'Concepto', pl_supervisores: 'Supervisor', pl_plantillas: 'Plantilla de cálculo', pl_permisos: 'Permiso', pl_horas_extra: 'Horas extra', pl_constancias: 'Constancia', pl_marcajes: 'Marcaje', pl_horarios: 'Horario', pl_horario_plantillas: 'Plantilla de horario', pl_pagos_extra: 'Pago de combustible/depreciación', pl_constancia_solicitudes: 'Solicitud de constancia' };
 const OMITIR = ['actualizado_en', 'generado_en', 'datos', 'creado_en'];
 async function vHistorial() {
   cargando();
@@ -4939,7 +4965,7 @@ function htmlLiquidacion(e, r, impresion = false) {
 
 /* ===================== arranque ===================== */
 // Versión de esta copia de la app. Debe coincidir con version.json; al publicar una nueva se suben las dos.
-const APP_VERSION = '75';
+const APP_VERSION = '76';
 /* Actualización automática: la app revisa version.json (archivo pequeño) al abrir, al volver a la app y cada 15 minutos.
    Si hay una versión nueva: si la persona no está escribiendo ni tiene una ventana abierta, recarga sola;
    si está en medio de algo, muestra un aviso con el botón "Actualizar". */
