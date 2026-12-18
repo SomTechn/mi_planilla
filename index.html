@@ -1713,8 +1713,11 @@ function resumenFila(c) {
   const adel = ded.filter(d => /^Adelanto|^Vales \/ adelantos/.test(d.concepto)).reduce((a, d) => a + +d.monto, 0);
   const pres = ded.filter(d => d.prestamo_id).reduce((a, d) => a + +d.monto, 0);
   const otras = +c.total_deducciones - adel - pres;
-  return { adel, pres, otras };
+  const base = (c.ingresos || []).filter(x => ING_PLANILLA.has(x.concepto)).reduce((a, x) => a + +x.monto, 0);
+  return { adel, pres, otras, base, otrosIng: +c.total_ingresos - base };
 }
+// Ingresos que calcula la planilla de salario; todo lo demás son líneas de "Otros ingresos".
+const ING_PLANILLA = new Set(['Salario ordinario', 'Seguro médico', 'Horas extra diurnas', 'Feriados trabajados', 'Horas extra']);
 
 /* ===================== PLANILLAS (períodos) ===================== */
 async function vPlanillas() {
@@ -1831,13 +1834,14 @@ function editarPeriodo(per) {
 function tabResumen(cont, per, calc, T) {
   if (!calc.length) { cont.innerHTML = `<div class="vacio"><b>Sin empleados en esta planilla</b>${per.tipo === 'comisiones' ? 'Agrega comisiones en la pestaña de comisiones o marca empleados como “recibe comisiones”.' : 'Marca empleados como “recibe salario”.'}</div>`; return; }
   const filas = calc.map((c, i) => ({ c, i, ...resumenFila(c) }));
+  const sep = per.tipo === 'salario';
   const ef = calc.filter(c => c.metodo_pago === 'EFECTIVO').reduce((a, c) => a + +c.neto, 0);
   const bancos = {}; calc.filter(c => c.metodo_pago !== 'EFECTIVO').forEach(c => { const b = c.banco || 'Sin banco'; bancos[b] = (bancos[b] || 0) + +c.neto; });
   cont.innerHTML = `
     <div class="tscroll"><table class="t">
-      <thead><tr><th>#</th><th>Empleado</th><th class="r">Planilla</th><th class="r">Adelantos</th><th class="r">Préstamos</th><th class="r">Otras ded.</th><th class="r">A pagar</th><th>Pago</th></tr></thead>
-      <tbody>${filas.map(({ c, i, adel, pres, otras }) => `<tr class="click" data-e="${c.empleado_id}"><td class="muted">${i + 1}</td><td><b>${esc(c.nombre)}</b>${c.asistencia && c.asistencia.registros === 0 ? ' <span class="chip red">sin asistencia</span>' : ''}</td><td class="r">${L(c.total_ingresos)}</td><td class="r">${adel ? L(adel) : '—'}</td><td class="r">${pres ? L(pres) : '—'}</td><td class="r">${otras > 0.004 ? L(otras) : '—'}</td><td class="r num">${L(c.neto)}</td><td class="small">${esc(c.metodo_pago === 'EFECTIVO' ? 'Efectivo' : (c.banco || 'Transferencia'))}</td></tr>`).join('')}</tbody>
-      <tfoot><tr><td></td><td>Total</td><td class="r">${L(T.ing)}</td><td class="r">${L(filas.reduce((a, f) => a + f.adel, 0))}</td><td class="r">${L(filas.reduce((a, f) => a + f.pres, 0))}</td><td class="r">${L(filas.reduce((a, f) => a + Math.max(0, f.otras), 0))}</td><td class="r">${L(T.neto)}</td><td></td></tr></tfoot>
+      <thead><tr><th>#</th><th>Empleado</th><th class="r">Planilla</th>${sep ? '<th class="r">Otros ingresos</th>' : ''}<th class="r">Adelantos</th><th class="r">Préstamos</th><th class="r">Otras ded.</th><th class="r">A pagar</th><th>Pago</th></tr></thead>
+      <tbody>${filas.map(({ c, i, adel, pres, otras, base, otrosIng }) => `<tr class="click" data-e="${c.empleado_id}"><td class="muted">${i + 1}</td><td><b>${esc(c.nombre)}</b>${c.asistencia && c.asistencia.registros === 0 ? ' <span class="chip red">sin asistencia</span>' : ''}</td><td class="r">${L(sep ? base : c.total_ingresos)}</td>${sep ? `<td class="r">${Math.abs(otrosIng) > 0.004 ? L(otrosIng) : '—'}</td>` : ''}<td class="r">${adel ? L(adel) : '—'}</td><td class="r">${pres ? L(pres) : '—'}</td><td class="r">${otras > 0.004 ? L(otras) : '—'}</td><td class="r num">${L(c.neto)}</td><td class="small">${esc(c.metodo_pago === 'EFECTIVO' ? 'Efectivo' : (c.banco || 'Transferencia'))}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td></td><td>Total</td><td class="r">${L(sep ? filas.reduce((a, f) => a + f.base, 0) : T.ing)}</td>${sep ? `<td class="r">${L(filas.reduce((a, f) => a + f.otrosIng, 0))}</td>` : ''}<td class="r">${L(filas.reduce((a, f) => a + f.adel, 0))}</td><td class="r">${L(filas.reduce((a, f) => a + f.pres, 0))}</td><td class="r">${L(filas.reduce((a, f) => a + Math.max(0, f.otras), 0))}</td><td class="r">${L(T.neto)}</td><td></td></tr></tfoot>
     </table></div>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px">
       <div class="panel"><h3 style="margin-bottom:8px">Forma de pago</h3>
@@ -1859,6 +1863,7 @@ async function imagenPlanilla(per, calc) {
   let par = S.par || {}; try { par = await parametros(); } catch (_) { }
   const filas = calc.map((c, i) => ({ c, i, ...resumenFila(c) }));
   const sum = f => filas.reduce((a, x) => a + (+f(x) || 0), 0);
+  const sep = per.tipo === 'salario';
   const conceptos = tipo => { const o = {}; calc.forEach(c => (c[tipo] || []).forEach(x => { o[x.concepto] = (o[x.concepto] || 0) + (+x.monto || 0); })); return Object.entries(o).sort((a, b) => b[1] - a[1]); };
   const ef = calc.filter(c => c.metodo_pago === 'EFECTIVO').reduce((a, c) => a + +c.neto, 0);
   const bancos = {}; calc.filter(c => c.metodo_pago !== 'EFECTIVO').forEach(c => { const b = c.banco || 'Sin banco'; bancos[b] = (bancos[b] || 0) + +c.neto; });
@@ -1868,9 +1873,9 @@ async function imagenPlanilla(per, calc) {
     <div class="cab"><div>${marcaDoc()}<div style="font-size:12px;color:#5B6B8C;margin-top:2px">${esc(par.empresa_nombre || '')}${par.empresa_rtn ? ' · RTN ' + esc(par.empresa_rtn) : ''}</div></div>
       <div style="text-align:right"><h2>${per.tipo === 'comisiones' ? 'PLANILLA DE COMISIONES' : 'PLANILLA DE SALARIOS'}</h2><div style="font-size:13px;margin-top:2px">${esc(per.nombre)}</div></div></div>
     <div class="meta"><div><span>Código</span>${esc(per.codigo)}</div><div><span>Período</span>${fc(per.fecha_inicio)} al ${fc(per.fecha_fin)}</div><div><span>Fecha de pago</span>${fc(per.fecha_pago)}</div><div><span>Empleados</span>${calc.length}</div><div><span>Estado</span>${abierta ? 'Abierta (borrador)' : `Cerrada${per.cerrado_en ? ' el ' + fc(per.cerrado_en.slice(0, 10)) : ''}`}</div></div>
-    <table><thead><tr><th>#</th><th>Empleado</th><th>Cargo</th><th class="r">Ingresos</th><th class="r">Adelantos</th><th class="r">Préstamos</th><th class="r">Otras ded.</th><th class="r">Total ded.</th><th class="r">Neto a pagar</th><th>Forma de pago</th><th>Cuenta</th></tr></thead>
-      <tbody>${filas.map(({ c, i, adel, pres, otras }) => `<tr><td>${i + 1}</td><td><b>${esc(c.nombre)}</b></td><td>${esc(c.cargo || '')}</td><td class="r">${L(c.total_ingresos)}</td><td class="r">${adel ? L(adel) : '—'}</td><td class="r">${pres ? L(pres) : '—'}</td><td class="r">${otras > 0.004 ? L(otras) : '—'}</td><td class="r">${L(c.total_deducciones)}</td><td class="r"><b>${L(c.neto)}</b></td><td>${c.metodo_pago === 'EFECTIVO' ? 'Efectivo' : 'Transf. ' + esc(c.banco || '')}</td><td>${esc(c.metodo_pago === 'EFECTIVO' ? '' : (c.cuenta || ''))}</td></tr>`).join('')}</tbody>
-      <tfoot><tr><td></td><td>TOTALES</td><td></td><td class="r">${L(sum(x => x.c.total_ingresos))}</td><td class="r">${L(sum(x => x.adel))}</td><td class="r">${L(sum(x => x.pres))}</td><td class="r">${L(sum(x => Math.max(0, x.otras)))}</td><td class="r">${L(sum(x => x.c.total_deducciones))}</td><td class="r">${L(sum(x => x.c.neto))}</td><td colspan="2"></td></tr></tfoot></table>
+    <table><thead><tr><th>#</th><th>Empleado</th><th>Cargo</th>${sep ? '<th class="r">Planilla</th><th class="r">Otros ingresos</th>' : ''}<th class="r">${sep ? 'Total ingresos' : 'Ingresos'}</th><th class="r">Adelantos</th><th class="r">Préstamos</th><th class="r">Otras ded.</th><th class="r">Total ded.</th><th class="r">Neto a pagar</th><th>Forma de pago</th><th>Cuenta</th></tr></thead>
+      <tbody>${filas.map(({ c, i, adel, pres, otras, base, otrosIng }) => `<tr><td>${i + 1}</td><td><b>${esc(c.nombre)}</b></td><td>${esc(c.cargo || '')}</td>${sep ? `<td class="r">${L(base)}</td><td class="r">${Math.abs(otrosIng) > 0.004 ? L(otrosIng) : '—'}</td>` : ''}<td class="r">${L(c.total_ingresos)}</td><td class="r">${adel ? L(adel) : '—'}</td><td class="r">${pres ? L(pres) : '—'}</td><td class="r">${otras > 0.004 ? L(otras) : '—'}</td><td class="r">${L(c.total_deducciones)}</td><td class="r"><b>${L(c.neto)}</b></td><td>${c.metodo_pago === 'EFECTIVO' ? 'Efectivo' : 'Transf. ' + esc(c.banco || '')}</td><td>${esc(c.metodo_pago === 'EFECTIVO' ? '' : (c.cuenta || ''))}</td></tr>`).join('')}</tbody>
+      <tfoot><tr><td></td><td>TOTALES</td><td></td>${sep ? `<td class="r">${L(sum(x => x.base))}</td><td class="r">${L(sum(x => x.otrosIng))}</td>` : ''}<td class="r">${L(sum(x => x.c.total_ingresos))}</td><td class="r">${L(sum(x => x.adel))}</td><td class="r">${L(sum(x => x.pres))}</td><td class="r">${L(sum(x => Math.max(0, x.otras)))}</td><td class="r">${L(sum(x => x.c.total_deducciones))}</td><td class="r">${L(sum(x => x.c.neto))}</td><td colspan="2"></td></tr></tfoot></table>
     <div class="bloques">
       ${per.tipo === 'comisiones' ? '<div></div>' : `<div class="bloque"><h4>Ingresos por concepto</h4>${conceptos('ingresos').map(([k, v]) => `<div><span>${esc(k)}</span><b>${L(v)}</b></div>`).join('') || '<div><span>—</span></div>'}</div>`}
       <div class="bloque"><h4>Forma de pago</h4><div><span>Efectivo</span><b>${L(ef)}</b></div>${Object.entries(bancos).map(([b, v]) => `<div><span>Transferencia ${esc(b)}</span><b>${L(v)}</b></div>`).join('')}<div style="border:0"><span><b>Total a pagar</b></span><b>${L(sum(x => x.c.neto))}</b></div></div>
@@ -1883,14 +1888,14 @@ async function imagenPlanilla(per, calc) {
 
 function excelPlanilla(per, calc) {
   if (!window.XLSX) return toast('Cargando librería de Excel, intenta de nuevo', true);
-  const filas = calc.map((c, i) => { const r = resumenFila(c); return { '#': i + 1, 'Nombre': c.nombre, 'Planilla (ingresos)': +c.total_ingresos, 'Adelantos': r.adel, 'Préstamos': r.pres, 'Otras deducciones': +r.otras.toFixed(2), 'Deducciones': +c.total_deducciones, 'Monto a pagar': +c.neto, 'Método de pago': c.metodo_pago, 'Banco': c.banco || '', 'Cuenta': c.cuenta || '' }; });
+  const filas = calc.map((c, i) => { const r = resumenFila(c); return { '#': i + 1, 'Nombre': c.nombre, ...(per.tipo === 'salario' ? { 'Planilla': +r.base.toFixed(2), 'Otros ingresos': +r.otrosIng.toFixed(2), 'Total ingresos': +c.total_ingresos } : { 'Planilla (ingresos)': +c.total_ingresos }), 'Adelantos': r.adel, 'Préstamos': r.pres, 'Otras deducciones': +r.otras.toFixed(2), 'Deducciones': +c.total_deducciones, 'Monto a pagar': +c.neto, 'Método de pago': c.metodo_pago, 'Banco': c.banco || '', 'Cuenta': c.cuenta || '' }; });
   const det = [];
   calc.forEach(c => {
     (c.ingresos || []).forEach(x => det.push({ Nombre: c.nombre, Tipo: 'Ingreso', Concepto: x.concepto, Tiempo: x.tiempo != null ? hrs(x.tiempo, '') : '', Tarifa: x.tarifa ?? '', Monto: +x.monto, Saldo: '', Detalle: x.detalle || '' }));
     (c.deducciones || []).forEach(x => det.push({ Nombre: c.nombre, Tipo: 'Deducción', Concepto: x.concepto, Tiempo: '', Tarifa: '', Monto: +x.monto, Saldo: x.saldo ?? '', Detalle: x.detalle || '' }));
   });
   const wb = XLSX.utils.book_new();
-  const ws = XLSX.utils.json_to_sheet(filas); ws['!cols'] = [{ wch: 4 }, { wch: 34 }, ...Array(6).fill({ wch: 14 }), { wch: 15 }, { wch: 12 }, { wch: 18 }];
+  const ws = XLSX.utils.json_to_sheet(filas); ws['!cols'] = [{ wch: 4 }, { wch: 34 }, ...Array(per.tipo === 'salario' ? 8 : 6).fill({ wch: 14 }), { wch: 15 }, { wch: 12 }, { wch: 18 }];
   XLSX.utils.book_append_sheet(wb, ws, 'Planilla');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(det), 'Detalle');
   XLSX.writeFile(wb, `Planilla_${per.codigo}.xlsx`);
@@ -5018,7 +5023,7 @@ function htmlLiquidacion(e, r, impresion = false) {
 
 /* ===================== arranque ===================== */
 // Versión de esta copia de la app. Debe coincidir con version.json; al publicar una nueva se suben las dos.
-const APP_VERSION = '79';
+const APP_VERSION = '80';
 /* Actualización automática: la app revisa version.json (archivo pequeño) al abrir, al volver a la app y cada 15 minutos.
    Si hay una versión nueva: si la persona no está escribiendo ni tiene una ventana abierta, recarga sola;
    si está en medio de algo, muestra un aviso con el botón "Actualizar". */
