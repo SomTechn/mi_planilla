@@ -2021,7 +2021,7 @@ async function editarMov(per, mv, empId, emps) {
       <option value="fijo">Escribir el monto directo</option></select></label>
     <div class="small" id="regla" style="color:var(--azul2);font-weight:600"></div>
     <div class="row2" id="campos"><label class="f" id="lcant">Cantidad<input class="inp" type="number" step="any" min="0" name="cantidad" inputmode="decimal"></label><label class="f" id="lval">Valor por unidad (L)<input class="inp" type="number" step="any" min="0" name="valor" inputmode="decimal"></label></div>
-    <label class="f">Monto (L)<input class="inp" type="number" step="1" name="monto" value="${mv.monto}" required></label>
+    <label class="f">Monto (L)<input class="inp" type="number" step="0.01" name="monto" value="${mv.monto}" required inputmode="decimal"></label>
     <div class="tiny muted" id="ayneg" style="margin-top:-6px">Para un ingreso que resta (por ejemplo un ajuste de salario), escribe el monto en negativo: <b>-2700</b>.</div>
     <label class="f">Detalle del cálculo<input class="inp" name="detalle" value="${esc(mv.detalle || '')}" placeholder="Aparece en el comprobante"></label>
     <label class="chk" id="lguardar"><input type="checkbox" name="guardar">Guardar este cálculo para este empleado (la próxima vez solo pones la cantidad)</label>
@@ -4998,7 +4998,7 @@ function htmlLiquidacion(e, r, impresion = false) {
 
 /* ===================== arranque ===================== */
 // Versión de esta copia de la app. Debe coincidir con version.json; al publicar una nueva se suben las dos.
-const APP_VERSION = '77';
+const APP_VERSION = '78';
 /* Actualización automática: la app revisa version.json (archivo pequeño) al abrir, al volver a la app y cada 15 minutos.
    Si hay una versión nueva: si la persona no está escribiendo ni tiene una ventana abierta, recarga sola;
    si está en medio de algo, muestra un aviso con el botón "Actualizar". */
