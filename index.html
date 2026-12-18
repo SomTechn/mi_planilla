@@ -109,6 +109,7 @@ main{padding:24px 28px 100px;max-width:1180px;width:100%;min-width:0}
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
 .top .acc{display:flex;gap:8px;flex-wrap:wrap}
 .miga{font-size:13px;color:var(--gris);margin-bottom:4px}
+.cp-nav{display:flex;align-items:center;justify-content:center;gap:18px}.cp-centro{flex:0 1 780px;min-width:0}.cp-flecha{flex:none;width:48px;height:48px;border-radius:50%;border:1px solid var(--linea);background:#fff;color:var(--azul2);display:grid;place-items:center;cursor:pointer;box-shadow:var(--sombra);position:sticky;top:45vh}.cp-flecha:hover:not(:disabled){background:var(--azul);color:#fff;border-color:var(--azul)}.cp-flecha:disabled{opacity:.3;cursor:default;box-shadow:none}@media (max-width:700px){.cp-nav{gap:6px}.cp-flecha{width:36px;height:36px}}@media print{.cp-flecha{display:none}}
 .miga a{text-decoration:none}
 .bottom{display:none}
 @media (max-width:860px){
@@ -1780,6 +1781,7 @@ function nuevaPlanilla(per) {
 async function vPeriodo(id, tab) {
   cargando();
   const [per, calc] = await Promise.all([q(sb.from('pl_periodos').select('*').eq('id', id).single()), q(sb.rpc('pl_calcular', { p_periodo: id }))]);
+  ORDEN_COMP[id] = calc.map(c => ({ id: c.empleado_id, nombre: c.nombre }));
   const abierta = per.estado === 'abierta';
   const T = calc.reduce((a, c) => ({ ing: a.ing + +c.total_ingresos, ded: a.ded + +c.total_deducciones, neto: a.neto + +c.neto }), { ing: 0, ded: 0, neto: 0 });
   const tabs = [['resumen', 'Planilla general'], ...(per.tipo === 'salario' ? [['asistencia', 'Asistencia']] : []), ['movimientos', per.tipo === 'salario' ? 'Otros ingresos y deducciones' : 'Comisiones y deducciones'], ['adelantos', 'Adelantos'], ['comprobantes', 'Comprobantes'], ['contable', 'Contabilidad']];
@@ -2188,15 +2190,33 @@ async function tabComprobantes(cont, per, calc) {
   $('#imp', cont).onclick = () => imprimir(calc.map(c => ({ c, numero: c.numero })), per);
 }
 
+// Orden de empleados de cada planilla, para pasar de un comprobante a otro con flechas.
+const ORDEN_COMP = {};
 async function vComprobanteAdmin(perId, empId) {
   cargando();
-  const [per, calc, emp] = await Promise.all([q(sb.from('pl_periodos').select('*').eq('id', perId).single()), q(sb.rpc('pl_calcular', { p_periodo: perId, p_empleado: empId })), q(sb.from('pl_empleados').select('telefono').eq('id', empId).single())]);
+  const ordenP = ORDEN_COMP[perId] ? Promise.resolve(ORDEN_COMP[perId]) : q(sb.rpc('pl_calcular', { p_periodo: perId })).then(l => (ORDEN_COMP[perId] = l.map(c => ({ id: c.empleado_id, nombre: c.nombre })))).catch(() => []);
+  const [per, calc, emp, orden] = await Promise.all([q(sb.from('pl_periodos').select('*').eq('id', perId).single()), q(sb.rpc('pl_calcular', { p_periodo: perId, p_empleado: empId })), q(sb.from('pl_empleados').select('telefono').eq('id', empId).single()), ordenP]);
   const c = calc[0];
   if (!c) return shell(`<div class="vacio"><b>Sin comprobante</b>Este empleado no está en la planilla.</div>`);
   const recibido = c.comprobante_id ? (await q(sb.from('pl_comprobantes').select('recibido_en').eq('id', c.comprobante_id).single())).recibido_en : null;
-  const m = shell(`<div class="miga"><a href="#/planilla/${perId}/comprobantes">${esc(per.nombre)}</a></div>
+  const pos = orden.findIndex(x => x.id === empId);
+  const ant = pos > 0 ? orden[pos - 1] : null, sig = pos >= 0 && pos < orden.length - 1 ? orden[pos + 1] : null;
+  const flecha = (x, lado) => `<button type="button" class="cp-flecha" data-ir="${x ? x.id : ''}" ${x ? `title="${esc((lado === 'izq' ? 'Anterior: ' : 'Siguiente: ') + x.nombre)}" aria-label="${esc((lado === 'izq' ? 'Comprobante anterior: ' : 'Comprobante siguiente: ') + x.nombre)}"` : 'disabled aria-hidden="true"'}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${lado === 'izq' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg></button>`;
+  const nav = pos >= 0 && orden.length > 1;
+  const m = shell(`<div class="miga"><a href="#/planilla/${perId}/comprobantes">${esc(per.nombre)}</a>${nav ? ` · ${pos + 1} de ${orden.length}` : ''}</div>
     <div class="top"><h1>Comprobante</h1><div class="acc"><button class="btn borde" id="wa">${ICON.wa}WhatsApp</button><button class="btn borde" id="img">${ICON.foto}Imagen</button><button class="btn pri" id="imp">${ICON.print}Imprimir / PDF</button></div></div>
-    ${htmlComprobante(c, { numero: c.numero, borrador: per.estado === 'abierta', recibido })}`);
+    ${nav ? `<div class="cp-nav">${flecha(ant, 'izq')}<div class="cp-centro">${htmlComprobante(c, { numero: c.numero, borrador: per.estado === 'abierta', recibido })}</div>${flecha(sig, 'der')}</div>` : htmlComprobante(c, { numero: c.numero, borrador: per.estado === 'abierta', recibido })}`);
+  const ir = id => { if (id) location.replace(`#/comp/${perId}/${id}`); };
+  $$('.cp-flecha[data-ir]', m).forEach(b => b.onclick = () => ir(b.dataset.ir));
+  if (nav) {
+    const tecla = e => {
+      if (!document.body.contains(m) || !location.hash.startsWith(`#/comp/${perId}/${empId}`)) return document.removeEventListener('keydown', tecla);
+      if (/input|select|textarea/i.test(e.target.tagName) || $('.velo')) return;
+      if (e.key === 'ArrowLeft' && ant) { document.removeEventListener('keydown', tecla); ir(ant.id); }
+      if (e.key === 'ArrowRight' && sig) { document.removeEventListener('keydown', tecla); ir(sig.id); }
+    };
+    document.addEventListener('keydown', tecla);
+  }
   $('#img', m).onclick = () => exportarImagen($('.cp', m), nombreArchivo(c, c.numero));
   $('#imp', m).onclick = () => imprimir([{ c, numero: c.numero, recibido }], per);
   $('#wa', m).onclick = () => compartirWA(c, emp.telefono);
@@ -4998,7 +5018,7 @@ function htmlLiquidacion(e, r, impresion = false) {
 
 /* ===================== arranque ===================== */
 // Versión de esta copia de la app. Debe coincidir con version.json; al publicar una nueva se suben las dos.
-const APP_VERSION = '78';
+const APP_VERSION = '79';
 /* Actualización automática: la app revisa version.json (archivo pequeño) al abrir, al volver a la app y cada 15 minutos.
    Si hay una versión nueva: si la persona no está escribiendo ni tiene una ventana abierta, recarga sola;
    si está en medio de algo, muestra un aviso con el botón "Actualizar". */
