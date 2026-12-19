@@ -1410,7 +1410,7 @@ function navItems() {
   const it = [];
   const A = 'Administración', M = 'Mi cuenta';
   if (S.admin) it.push(['#/planillas', 'Planillas', ICON.planilla, A], ['#/solicitudes', 'Solicitudes', ICON.bandeja, A], ['#/empleados', 'Empleados', ICON.gente, A],
-    ['#/prestamos', 'Préstamos', ICON.prestamo, A], ['#/adelantos', 'Adelantos', ICON.adelanto, A], ['#/combustible', 'Combustible', ICON.moto, A], ['#/depreciacion', 'Depreciación', ICON.dep, A], ['#/historial', 'Historial', ICON.reloj, A], ['#/dispositivos', 'Dispositivos', ICON.disp, A], ['#/ajustes', 'Ajustes', ICON.ajustes, A]);
+    ['#/prestamos', 'Préstamos', ICON.prestamo, A], ['#/adelantos', 'Adelantos', ICON.adelanto, A], ['#/combustible', 'Combustible', ICON.moto, A], ['#/depreciacion', 'Depreciación', ICON.dep, A], ['#/pagos-aparte', 'Pagos aparte', ICON.adelanto, A], ['#/historial', 'Historial', ICON.reloj, A], ['#/dispositivos', 'Dispositivos', ICON.disp, A], ['#/ajustes', 'Ajustes', ICON.ajustes, A]);
   const marcaje = marcajeActivo();
   if (S.admin) it.splice(1, 0, ...(marcaje ? [['#/marcajes', 'Marcajes', ICON.marca, A]] : []), ['#/horarios', 'Horarios', ICON.reloj, A]);
   if (S.supervisor) it.push(['#/asistencia', 'Asistencia', ICON.planilla, 'Supervisión'], ['#/solicitudes', 'Solicitudes', ICON.bandeja, 'Supervisión'], ['#/empleados', 'Empleados', ICON.gente, 'Supervisión'], ['#/vacaciones', 'Vacaciones', ICON.sol, 'Supervisión']);
@@ -1512,6 +1512,7 @@ async function ruta() {
       if (p[0] === 'adelantos') return vAdelantos();
       if (p[0] === 'combustible') return vCombustible(p[1]);
       if (p[0] === 'depreciacion') return vDepreciacion(p[1]);
+      if (p[0] === 'pagos-aparte') return vPagosAparte(p[1]);
       if (p[0] === 'historial') return vHistorial();
       if (p[0] === 'liquidacion') return vLiquidacion(p[1]);
       if (p[0] === 'ajustes') return vAjustes();
@@ -2459,7 +2460,7 @@ async function vEmpleado(id) {
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:22px 0 10px;flex-wrap:wrap"><h2>Vacaciones</h2><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" id="vini">Saldo inicial</button><button class="btn sm" id="vaj">Ajuste</button><button class="btn sm pri" id="vreg">Registrar vacaciones</button></div></div>
     ${htmlResumenVac(vac)}${+vac.disponible > 0 && +e.salario_mensual ? `<div class="small" style="margin-top:8px">Valor de los <b>${N(vac.disponible)} días</b> disponibles: <b>${L(Math.round(+vac.disponible * e.salario_mensual / 30))}</b> <span class="muted">(salario ÷ 30 por día)</span></div>` : ''}
     ${vmov.length ? `<div class="tscroll" style="margin-top:10px"><table class="t"><tbody>${vmov.map(v => `<tr><td>${v.tipo === 'ajuste' ? 'Ajuste' : `${fc(v.desde)} al ${fc(v.hasta)}`}<div class="tiny muted">${esc(v.nota || v.respuesta || '')}</div></td><td>${chipEstado(v.estado)}</td><td class="r num">${+v.dias > 0 && v.tipo === 'ajuste' ? '+' : ''}${N(v.dias)} días</td></tr>`).join('')}</tbody></table></div>` : ''}
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:22px 0 10px"><h2>Horas extra</h2><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" id="hpag">Pagar horas</button><button class="btn sm" id="hajus">± Ajustar saldo</button><button class="btn sm pri" id="hreg">Registrar horas extra</button></div></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:22px 0 10px"><h2>Horas extra</h2><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn sm" id="hpag">Pagar horas</button><button class="btn sm" id="hapa">Pago aparte</button><button class="btn sm" id="hajus">± Ajustar saldo</button><button class="btn sm pri" id="hreg">Registrar horas extra</button></div></div>
     ${htmlBanco(banco)}${+banco.saldo > 0 && +e.salario_mensual ? `<div class="small" style="margin-top:8px">Si se pagaran las <b>${hrs(banco.saldo)}</b> del banco: <b>${L(Math.round(+banco.saldo * e.salario_mensual / 240 * (+S.par?.factor_he || 1.25)))}</b> <span class="muted">(${L(e.salario_mensual / 240)} × ${N(+S.par?.factor_he || 1.25)} por hora)</span></div>` : ''}${htmlAjustes(ajustesE, nombresAj)}
     ${hxs.length ? `<div class="tscroll" style="margin-top:10px"><table class="t"><tbody>${hxs.map(h => `<tr><td>${fc(h.fecha)}<div class="tiny muted">${etiquetaHoras(h)}${h.hora_inicio ? ` · ${horaCorta(h.hora_inicio)} – ${horaCorta(h.hora_fin)}` : ''} · ${esc(h.motivo)}</div></td><td class="r num">${h.tipo === 'descanso' ? '−' : '+'}${hrs(h.horas)}</td><td class="r">${chipEstado(h.estado)}</td></tr>`).join('')}</tbody></table></div>` : ''}
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:22px 0 10px"><h2>Permisos</h2><button class="btn sm pri" id="preg">Registrar permiso</button></div>
@@ -2486,6 +2487,7 @@ async function vEmpleado(id) {
   $$('[data-pl]', m).forEach(tr => tr.onclick = () => { const p = plants.find(x => x.id === tr.dataset.pl); if (!p.empleado_id) return toast('Es un cálculo del área; se edita en Ajustes'); editarPlantilla(p, {}, rec); });
   $('#hajus', m).onclick = () => ajustarHoras({ empleados: [{ id: e.id, nombre: e.nombre }], empId: e.id, despues: () => vEmpleado(id) });
   $('#hpag', m).onclick = () => pagarHorasRegistradas({ empleados: [{ id: e.id, nombre: e.nombre }], empId: e.id, valorHora: () => +e.salario_mensual / 240, despues: () => vEmpleado(id) });
+  $('#hapa', m).onclick = () => nuevoPagoAparte({ empId: e.id });
   $('#hreg', m).onclick = () => {
     const h = hoja('Registrar horas extra', `<form><label class="f">Fecha<input class="inp" type="date" name="fecha" value="${iso(hoyHN())}" required></label>
       <div class="row2"><label class="f">Hora de inicio<input class="inp" type="time" name="inicio" required></label><label class="f">Hora de fin<input class="inp" type="time" name="fin" required></label></div><div class="small muted" data-tot>Escribe la hora en que empezaste y terminaste.</div>
@@ -2857,8 +2859,8 @@ async function vMisPagos() {
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px"><a class="btn borde" href="#/constancia">${ICON.doc}Constancia de trabajo</a>${S.yo.recibe_combustible ? `<a class="btn borde" href="#/mi-combustible">${ICON.moto}Odómetro</a>` : ''}</div>
     <h2 style="margin:18px 0 12px">Mis comprobantes</h2>
     <div id="lc"></div>
-    ${extra.length ? `<h2 style="margin:24px 0 4px">Combustible y depreciación</h2><p class="small muted" style="margin:0 0 10px">Pagos aparte de la planilla</p>
-      <div class="lista">${extra.map(p => `<a class="item" href="#/pago/${p.id}"><div class="pago" style="flex:1"><div class="ic ${p.tipo === 'combustible' ? 's' : 'c'}">${p.tipo === 'combustible' ? ICON.moto.replace('<svg', '<svg width="20" height="20"') : ICON.dep.replace('<svg', '<svg width="20" height="20"')}</div><div class="grow"><div class="t">${p.tipo === 'combustible' ? `Combustible · ${fc(p.desde)} al ${fc(p.hasta)}` : `Depreciación · <span style="text-transform:capitalize">${nombreMes(p.desde)}</span>`}</div><div class="s">${fc(p.fecha_pago)} · ${esc(p.detalle || '')}</div></div><div style="text-align:right"><div class="num">${L(p.monto)}</div>${p.recibido_en ? '' : '<span class="chip warn" style="margin-top:4px">Por confirmar</span>'}</div></div></a>`).join('')}</div>` : ''}`);
+    ${extra.length ? `<h2 style="margin:24px 0 4px">${extra.some(p => p.tipo === 'aparte') ? 'Otros pagos' : 'Combustible y depreciación'}</h2><p class="small muted" style="margin:0 0 10px">Pagos aparte de la planilla</p>
+      <div class="lista">${extra.map(p => `<a class="item" href="#/pago/${p.id}"><div class="pago" style="flex:1"><div class="ic ${p.tipo === 'combustible' ? 's' : 'c'}">${(p.tipo === 'combustible' ? ICON.moto : p.tipo === 'aparte' ? ICON.adelanto : ICON.dep).replace('<svg', '<svg width="20" height="20"')}</div><div class="grow"><div class="t">${p.tipo === 'combustible' ? `Combustible · ${fc(p.desde)} al ${fc(p.hasta)}` : p.tipo === 'aparte' ? esc(tituloExtra(p)) : `Depreciación · <span style="text-transform:capitalize">${nombreMes(p.desde)}</span>`}</div><div class="s">${fc(p.fecha_pago)} · ${esc(p.detalle || '')}</div></div><div style="text-align:right"><div class="num">${L(p.monto)}</div>${p.recibido_en ? '' : '<span class="chip warn" style="margin-top:4px">Por confirmar</span>'}</div></div></a>`).join('')}</div>` : ''}`);
   pagosFiltrables($('#lc', m), comps, { link: c => `#/mi-comprobante/${c.id}` });
 }
 
@@ -3395,14 +3397,14 @@ function pagarHorasRegistradas({ empleados, empId = '', valorHora = null, despue
     cuerpo.innerHTML = '<div class="muted small">Cargando…</div>';
     try {
       const [hes, b, pers] = await Promise.all([
-        q(sb.from('pl_horas_extra').select('id,fecha,horas,destino,periodo_id,motivo,origen,hora_inicio,hora_fin').eq('empleado_id', emp).eq('tipo', 'extra').eq('estado', 'aprobada').order('fecha', { ascending: false }).limit(300)),
+        q(sb.from('pl_horas_extra').select('id,fecha,horas,destino,periodo_id,pago_extra_id,motivo,origen,hora_inicio,hora_fin').eq('empleado_id', emp).eq('tipo', 'extra').eq('estado', 'aprobada').order('fecha', { ascending: false }).limit(300)),
         q(sb.rpc('pl_banco_horas', { p_emp: emp })), persP || (persP = quincenasSalario())]);
       if (f.emp.value !== emp) return;
       const abiertas = pers.filter(p => p.estado === 'abierta').sort((a, z) => a.fecha_inicio.localeCompare(z.fecha_inicio));
       const hoy = iso(hoyHN());
       const defPer = quincenaDe(abiertas, hoy) || abiertas.find(p => p.fecha_fin >= hoy) || abiertas[abiertas.length - 1];
       const enBanco = hes.filter(x => x.destino === 'compensar');
-      const enPago = hes.filter(x => x.destino === 'pagar' && (!x.periodo_id || abiertas.some(p => p.id === x.periodo_id)));
+      const enPago = hes.filter(x => x.destino === 'pagar' && !x.pago_extra_id && (!x.periodo_id || abiertas.some(p => p.id === x.periodo_id)));
       const nomPer = id => abiertas.find(p => p.id === id)?.nombre || 'próxima planilla de salario';
       const vh = valorHora ? +valorHora(emp) || 0 : 0;
       const factor = +b.factor || 1;
@@ -3411,7 +3413,7 @@ function pagarHorasRegistradas({ empleados, empId = '', valorHora = null, despue
         ${enBanco.length ? `<div class="he-lista">${enBanco.map(x => fila(x)).join('')}</div>` : '<div class="vacio" style="padding:14px">No tiene horas extra en el banco</div>'}
         ${enBanco.length ? `<div class="small" data-res></div>
           ${abiertas.length ? `<label class="f">Se pagan en<select class="inp" name="per">${abiertas.map(p => `<option value="${p.id}" ${p.id === defPer?.id ? 'selected' : ''}>${esc(p.nombre)}</option>`).join('')}</select></label>` : '<p class="small" style="margin:0;color:#8A6A00">No hay planilla de salario abierta: se pagarán en la próxima que se cree.</p>'}
-          <div class="pie" style="margin:0"><button type="button" class="btn pri" data-pagar disabled>Pagar horas elegidas</button></div>` : ''}
+          <div class="pie" style="margin:0">${S.admin ? '<button type="button" class="btn borde" data-aparte disabled title="Comprobante aparte, sin esperar la planilla">Pagar aparte, fuera de planilla</button>' : ''}<button type="button" class="btn pri" data-pagar disabled>Pagar horas elegidas</button></div>` : ''}
         ${enPago.length ? `<div class="he-sec" style="margin-top:6px"><h4>En pago, planilla abierta (${enPago.length})</h4></div><div class="he-lista">${enPago.map(x => fila(x, nomPer(x.periodo_id))).join('')}</div>
           <div class="pie" style="margin:0"><button type="button" class="btn borde" data-regresar disabled>Regresar al banco</button></div>` : ''}
         <p class="tiny muted" style="margin:0">Las horas que pasan a pago salen del banco${factor !== 1 ? ` (× ${N(factor)} cada una)` : ''} y aparecen en la planilla como “Horas extra” × ${N(fh)}. Mientras la planilla esté abierta se pueden regresar al banco.</p>`;
@@ -3419,7 +3421,8 @@ function pagarHorasRegistradas({ empleados, empId = '', valorHora = null, despue
         const sel = $$('[name=bk]:checked', cuerpo), totH = sel.reduce((a, c) => a + +c.dataset.h, 0), queda = +b.disponible - totH * factor;
         const r = $('[data-res]', cuerpo);
         if (r) r.innerHTML = sel.length ? `Elegidas: <b>${hrs(totH)}</b>${vh ? ` · se pagan <b>${L(Math.round(totH * vh * fh))}</b>` : ''} · el banco queda en <b>${hrs(queda)}</b>${queda < -0.004 ? ' <span class="chip red">no alcanza: ya usó o pidió descanso con parte de esas horas</span>' : ''}` : '<span class="muted">Marca las horas que se van a pagar.</span>';
-        const bp = $('[data-pagar]', cuerpo); if (bp) { bp.disabled = !sel.length || queda < -0.004; bp.textContent = sel.length ? `Pagar ${hrs(totH)}` : 'Pagar horas elegidas'; }
+        const bp = $('[data-pagar]', cuerpo); if (bp) { bp.disabled = !sel.length || queda < -0.004; bp.textContent = sel.length ? `Pagar ${hrs(totH)} en planilla` : 'Pagar horas elegidas'; }
+        const ba = $('[data-aparte]', cuerpo); if (ba) ba.disabled = !sel.length || queda < -0.004;
         const pg = $$('[name=pg]:checked', cuerpo), br = $('[data-regresar]', cuerpo); if (br) { br.disabled = !pg.length; br.textContent = pg.length ? `Regresar ${hrs(pg.reduce((a, c) => a + +c.dataset.h, 0))} al banco` : 'Regresar al banco'; }
         const bt = $('[data-todos]', cuerpo); if (bt) bt.textContent = sel.length === enBanco.length ? 'Quitar todos' : 'Marcar todos';
       };
@@ -3432,6 +3435,10 @@ function pagarHorasRegistradas({ empleados, empId = '', valorHora = null, despue
         ev.target.disabled = true;
         try { const r = await q(sb.rpc('pl_horas_extra_pago', { p_ids: ids, p_pagar: true, p_periodo: per })); toast(`${hrs(r.horas)} pasadas a pago`); cambio = true; cargar(); }
         catch (er) { ev.target.disabled = false; toast(errMsg(er), true); }
+      });
+      $('[data-aparte]', cuerpo) && ($('[data-aparte]', cuerpo).onclick = () => {
+        const ids = $$('[name=bk]:checked', cuerpo).map(c => c.value);
+        h.cerrar(); nuevoPagoAparte({ empId: emp, horas: ids });
       });
       $('[data-regresar]', cuerpo) && ($('[data-regresar]', cuerpo).onclick = async ev => {
         const ids = $$('[name=pg]:checked', cuerpo).map(c => c.value);
@@ -3820,26 +3827,30 @@ async function vDecimos() {
 }
 
 /* ===================== PAGOS APARTE: combustible y depreciación ===================== */
-const TIPO_EXTRA = { combustible: 'Combustible', depreciacion: 'Depreciación de motocicleta' };
+const TIPO_EXTRA = { combustible: 'Combustible', depreciacion: 'Depreciación de motocicleta', aparte: 'Pago aparte' };
+const tituloExtra = p => p.tipo === 'aparte' ? (p.datos?.titulo || 'Pago aparte') : TIPO_EXTRA[p.tipo];
 const nombreMes = d => { const x = pf(d); return x ? `${MESES[x.getMonth()]} ${x.getFullYear()}` : ''; };
 function htmlPagoExtra(p, { recibido } = {}) {
   const d = p.datos || {}; const nom = d.nombre || p.pl_empleados?.nombre || '';
-  const comb = p.tipo === 'combustible';
+  const comb = p.tipo === 'combustible', apa = p.tipo === 'aparte';
   const lineas = comb
     ? [['Kilómetros recorridos', `${N(d.km)} km`], ['Días con registro', d.dias], ['Pago por kilómetro', L(d.tarifa)]]
+    : apa ? (d.lineas || []).map(x => [`${esc(x.concepto)}${+x.tiempo ? ` <span class="muted">· ${hrs(x.tiempo)} × ${L(x.tarifa)}</span>` : ''}${x.detalle ? `<div class="tiny muted">${esc(x.detalle)}</div>` : ''}`, L(x.monto)])
     : [['Depreciación mensual', L(p.monto)]];
   return `<article class="cp">
-    <header class="cp-cab"><div>${marcaDoc()}<div class="tit">Comprobante de pago · ${TIPO_EXTRA[p.tipo]}</div></div>
+    <header class="cp-cab"><div>${marcaDoc()}<div class="tit">Comprobante de pago · ${esc(tituloExtra(p))}</div></div>
       <div class="nro">No.<b>${esc(p.numero)}</b>${fc(p.fecha_pago)}${p.anulado ? '<div><span class="chip red">Anulado</span></div>' : ''}</div></header>
     <section class="cp-quien"><div class="nom">${esc(nom)}</div>
       ${d.cargo ? `<div class="cp-dato"><span>Cargo</span><span>${esc(d.cargo)}</span></div>` : ''}
       ${comb ? `<div class="cp-dato"><span>Recorrido</span><span>${fc(p.desde)} al ${fc(p.hasta)}</span></div>${d.planilla ? `<div class="cp-dato"><span>Pagado con</span><span>${esc(d.planilla)}</span></div>` : ''}`
+        : apa ? `<div class="cp-dato"><span>Tipo</span><span>Pago fuera de planilla</span></div>${+d.horas ? `<div class="cp-dato"><span>Horas trabajadas</span><span>${p.desde === p.hasta ? fc(p.desde) : `${fc(p.desde)} al ${fc(p.hasta)}`}</span></div>` : ''}`
         : `<div class="cp-dato"><span>Mes</span><span style="text-transform:capitalize">${nombreMes(p.desde)}</span></div>`}
       <div class="cp-dato"><span>Forma de pago</span><span>${p.metodo === 'EFECTIVO' ? 'Efectivo' : 'Transferencia ' + esc(d.banco || '')}${p.metodo !== 'EFECTIVO' && d.cuenta ? ' · ' + esc(d.cuenta) : ''}</span></div>
     </section>
     <section class="cp-cols" style="grid-template-columns:1fr"><div class="cp-col"><h4><span>Detalle</span></h4>
       ${lineas.map(([k, v]) => `<div class="cp-l"><span>${k}</span><span class="mt">${v}</span></div>`).join('')}
       ${comb && +d.incompletos ? `<div class="tiny muted" style="margin-top:6px">${d.incompletos} día(s) sin lectura de fin no se pagaron.</div>` : ''}
+      ${apa && d.nota ? `<div class="small" style="margin-top:8px"><span class="muted">Nota:</span> ${esc(d.nota)}</div>` : ''}
       ${p.anulado ? `<div class="tiny" style="color:var(--rojo);margin-top:6px">Anulado: ${esc(p.motivo_anulacion || '')}</div>` : ''}</div></section>
     <div class="cp-neto"><div class="k">Total a pagar<small>${p.metodo === 'EFECTIVO' ? 'En efectivo' : 'Por transferencia'}</small></div><div class="v">${L(p.monto)}</div></div>
     ${recibido ? `<div class="cp-recibido">✓ Recibido conforme digitalmente por ${esc(nom)} el ${fdt(recibido)}</div>` : `<div class="cp-firma"><div>Entregado por</div><div>Recibí conforme · ${esc(nom)}</div></div>`}
@@ -3857,20 +3868,21 @@ async function vPagoExtra(id) {
   cargando();
   const p = await q(sb.from('pl_pagos_extra').select('*, pl_empleados(nombre,telefono)').eq('id', id).single());
   const mio = S.yo && p.empleado_id === S.yo.id;
-  const volver = S.admin && !mio ? (p.tipo === 'combustible' ? `#/combustible/${p.periodo_id || ''}` : `#/depreciacion/${String(p.desde).slice(0, 7)}`) : '#/mis-pagos';
-  const m = shell(`<div class="miga"><a href="${volver}">${S.admin && !mio ? TIPO_EXTRA[p.tipo] : 'Mis pagos'}</a></div>
+  const volver = S.admin && !mio ? (p.tipo === 'combustible' ? `#/combustible/${p.periodo_id || ''}` : p.tipo === 'aparte' ? `#/pagos-aparte/${String(p.fecha_pago).slice(0, 7)}` : `#/depreciacion/${String(p.desde).slice(0, 7)}`) : '#/mis-pagos';
+  const m = shell(`<div class="miga"><a href="${volver}">${S.admin && !mio ? (p.tipo === 'aparte' ? 'Pagos aparte' : TIPO_EXTRA[p.tipo]) : 'Mis pagos'}</a></div>
     <div class="top"><h1>Comprobante</h1><div class="acc"><button class="btn borde" id="img">${ICON.foto}Imagen</button><button class="btn ${S.admin ? 'borde' : 'pri'}" id="imp">${ICON.print}PDF</button>${S.admin && !p.anulado ? '<button class="btn rojo" id="anu">Anular</button>' : ''}</div></div>
     ${mio && !p.recibido_en && !p.anulado ? `<div class="panel" style="max-width:780px;margin:0 auto 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-color:var(--amarillo);background:#FFFBE6"><span>Cuando recibas este pago, confírmalo.</span><button class="btn pri" id="rec">Recibí conforme</button></div>` : ''}
     ${htmlPagoExtra(p, { recibido: p.recibido_en })}`);
-  const nombre = `${TIPO_EXTRA[p.tipo]} ${p.numero} ${corto(p.pl_empleados?.nombre || '')}`.replace(/[\\/:*?"<>|]+/g, '');
+  if (S.admin && !mio) { const sec = volver.split('/').slice(0, 2).join('/'); $$('.nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === sec)); }
+  const nombre = `${tituloExtra(p)} ${p.numero} ${corto(p.pl_empleados?.nombre || '')}`.replace(/[\\/:*?"<>|]+/g, '');
   $('#img', m).onclick = () => exportarImagen($('.cp', m), nombre);
   $('#imp', m).onclick = () => imprimirExtra([p]);
   $('#rec', m) && ($('#rec', m).onclick = async () => {
-    if (!await confirmar('Recibí conforme', `Confirmas que recibiste ${L(p.monto)} de ${TIPO_EXTRA[p.tipo].toLowerCase()}.`, 'Confirmar')) return;
+    if (!await confirmar('Recibí conforme', `Confirmas que recibiste ${L(p.monto)} de ${tituloExtra(p).toLowerCase()}.`, 'Confirmar')) return;
     try { await q(sb.rpc('pl_confirmar_recibido_extra', { p_id: id, p_info: navigator.userAgent.slice(0, 180) })); toast('Gracias, quedó confirmado'); vPagoExtra(id); } catch (e) { toast(errMsg(e), true); }
   });
   $('#anu', m) && ($('#anu', m).onclick = () => {
-    const h = hoja('Anular comprobante', `<form><p class="small muted" style="margin:0">${esc(p.numero)} · ${esc(p.pl_empleados?.nombre || '')} · ${L(p.monto)}. Queda en el historial como anulado y se puede volver a generar.</p>
+    const h = hoja('Anular comprobante', `<form><p class="small muted" style="margin:0">${esc(p.numero)} · ${esc(p.pl_empleados?.nombre || '')} · ${L(p.monto)}. Queda en el historial como anulado y se puede volver a generar.${p.tipo === 'aparte' && +p.datos?.horas ? ` Las <b>${hrs(p.datos.horas)}</b> de horas extra regresan al banco de horas.` : ''}</p>
       <label class="f">Motivo<input class="inp" name="motivo" required></label><div class="pie"><button class="btn rojo">Anular</button></div></form>`);
     $('form', h.el).onsubmit = async e => { e.preventDefault(); try { await q(sb.rpc('pl_anular_pago_extra', { p_id: id, p_motivo: formData(e.target).motivo })); h.cerrar(); toast('Comprobante anulado'); vPagoExtra(id); } catch (er) { toast(errMsg(er), true); } };
   });
@@ -3904,6 +3916,119 @@ async function vDepreciacion(mes) {
     if (!await confirmar('Generar comprobantes', `Depreciación de ${nombreMes(ini)} para ${pend.map(e => esc(corto(e.nombre))).join(', ')}. Fecha de pago: ${fc(fpago)}.`, 'Generar')) return;
     try { const r = await q(sb.rpc('pl_generar_depreciacion', { p_mes: ini })); toast(`${r.generados} comprobante(s) generados${r.omitidos?.length ? ' · Sin generar: ' + r.omitidos.join(', ') : ''}`, !!r.omitidos?.length && !r.generados); vDepreciacion(mes); } catch (er) { toast(errMsg(er), true); }
   });
+}
+
+/* ----- Pagos aparte: pagar fuera de las fechas de salario y comisiones (horas extra u otros conceptos) ----- */
+async function vPagosAparte(mes) {
+  cargando();
+  const hoy = hoyHN();
+  if (!/^\d{4}-\d{2}$/.test(mes || '')) mes = iso(hoy).slice(0, 7);
+  const ini = `${mes}-01`, fin = iso(new Date(+mes.slice(0, 4), +mes.slice(5, 7), 0));
+  const pagos = await q(sb.from('pl_pagos_extra').select('*, pl_empleados(nombre)').eq('tipo', 'aparte').gte('fecha_pago', ini).lte('fecha_pago', fin).order('fecha_pago', { ascending: false }).order('numero', { ascending: false }));
+  const meses = []; for (let i = -1; i <= 11; i++) { const d = new Date(hoy.getFullYear(), hoy.getMonth() - i, 1); meses.push(iso(d).slice(0, 7)); }
+  if (!meses.includes(mes)) meses.unshift(mes);
+  const m = shell(`<div class="top"><div><h1>Pagos aparte</h1><div class="muted small">Pagos fuera de las fechas de salario y comisiones: horas extra, bonos u otros conceptos, cada uno con su comprobante</div></div>
+      <div class="acc"><select class="inp" id="selm" style="width:auto;text-transform:capitalize">${meses.map(x => `<option value="${x}" ${x === mes ? 'selected' : ''}>${nombreMes(x + '-01')}</option>`).join('')}</select>
+      ${pagos.some(p => !p.anulado) ? `<button class="btn borde" id="impt">${ICON.print}Imprimir todos</button>` : ''}<button class="btn pri" id="nuevo">${ICON.mas}Nuevo pago aparte</button></div></div>
+    ${tablaPagosExtra(pagos)}
+    <p class="tiny muted" style="margin-top:10px">Las horas extra que se pagan aquí salen del banco de horas y no entran a ninguna planilla. Si se anula el comprobante, regresan al banco.</p>`);
+  $('#selm', m).onchange = e => location.hash = `#/pagos-aparte/${e.target.value}`;
+  enlazarPagosExtra(m);
+  $('#impt', m) && ($('#impt', m).onclick = () => imprimirExtra(pagos.filter(p => !p.anulado)));
+  $('#nuevo', m).onclick = () => nuevoPagoAparte({});
+}
+
+// Formulario: empleado, horas extra del banco y/o líneas libres, fecha y forma de pago
+async function nuevoPagoAparte({ empId = '', horas = [] }) {
+  let emps;
+  try { emps = await q(sb.from('pl_empleados').select('id,nombre,activo,salario_mensual,recibe_salario,metodo_pago,banco,cuenta').eq('activo', true).order('nombre')); }
+  catch (er) { return toast(errMsg(er), true); }
+  const fh = +S.par?.factor_he || 1.25;
+  const h = hoja('Nuevo pago aparte', `<form id="fpa" style="display:grid;gap:12px">
+    <label class="f">Empleado<select class="inp" name="emp" required>${emps.length > 1 ? '<option value="">Elige un empleado</option>' : ''}${emps.map(x => `<option value="${x.id}" ${x.id === empId ? 'selected' : ''}>${esc(x.nombre)}</option>`).join('')}</select></label>
+    <label class="f">Qué se paga<input class="inp" name="titulo" list="dl-pa" maxlength="60" placeholder="Horas extra, bono…" required><datalist id="dl-pa"><option value="Horas extra"><option value="Bono"><option value="Pago aparte"></datalist></label>
+    <div data-horas></div>
+    <div class="he-sec"><h4>Otros conceptos</h4><button type="button" class="btn sm borde" data-addl>${ICON.mas}Agregar línea</button></div>
+    <div data-lineas style="display:grid;gap:8px"></div>
+    <div class="row2"><label class="f">Fecha de pago<input class="inp" type="date" name="fecha" value="${iso(hoyHN())}" required></label>
+      <div class="f" style="display:grid;gap:6px;align-content:start">Forma de pago<div class="segm"><button type="button" data-m="TRANSFERENCIA">Transferencia</button><button type="button" data-m="EFECTIVO">Efectivo</button></div><input type="hidden" name="metodo" value="TRANSFERENCIA"></div></div>
+    <div class="small muted" data-cuenta></div>
+    <label class="f">Nota (opcional)<input class="inp" name="nota" maxlength="200" placeholder="Sale en el comprobante"></label>
+    <div class="totales" style="grid-template-columns:1fr;margin:0"><div class="neto"><div class="k">Total a pagar</div><div class="v" data-total>${L(0)}</div></div></div>
+    <div class="pie" style="margin:0"><button class="btn pri" data-gen disabled>Generar comprobante</button></div></form>`, { ancha: true });
+  let hes = [], banco = null, tituloTocado = false;
+  const f = $('#fpa', h.el), cH = $('[data-horas]', f), cL = $('[data-lineas]', f);
+  const empObj = () => emps.find(x => x.id === f.emp.value);
+  const vh = () => { const e = empObj(); return e?.recibe_salario ? (+e.salario_mensual || 0) / 240 : 0; };
+  const setMetodo = v => { f.metodo.value = v; $$('[data-m]', f).forEach(b => b.classList.toggle('on', b.dataset.m === v)); pintarCuenta(); };
+  const pintarCuenta = () => { const e = empObj(); $('[data-cuenta]', f).innerHTML = e && f.metodo.value === 'TRANSFERENCIA' ? (e.cuenta ? `Se transfiere a ${esc(e.banco || '')} · ${esc(e.cuenta)}` : '<span style="color:#8A6A00">Este empleado no tiene cuenta registrada.</span>') : ''; };
+  const selH = () => $$('[name=hx]:checked', cH);
+  const totales = () => {
+    const totH = selH().reduce((a, c) => a + +c.dataset.h, 0), mH = Math.round(totH * vh() * fh * 100) / 100;
+    const mL = $$('[data-l]', cL).reduce((a, r) => a + (Math.round((+$('[name=lm]', r).value || 0) * 100) / 100), 0);
+    return { totH, mH, mL, total: mH + mL };
+  };
+  const pintar = () => {
+    const t = totales(), r = $('[data-resh]', cH);
+    if (r) {
+      const queda = banco ? +banco.disponible - t.totH * (+banco.factor || 1) : 0;
+      r.innerHTML = t.totH ? `Elegidas: <b>${hrs(t.totH)}</b> × ${L(vh() * fh)} = <b>${L(t.mH)}</b> · el banco queda en <b>${hrs(queda)}</b>${queda < -0.004 ? ' <span class="chip red">no alcanza</span>' : ''}` : '<span class="muted">Marca las horas que se van a pagar.</span>';
+      const bt = $('[data-todos]', cH); if (bt) bt.textContent = selH().length === hes.length ? 'Quitar todos' : 'Marcar todos';
+    }
+    if (!tituloTocado) { const nl = $$('[data-l]', cL).length; f.titulo.value = t.totH ? (nl ? 'Horas extra y otros pagos' : 'Horas extra') : nl ? 'Pago aparte' : ''; }
+    $('[data-total]', f).textContent = L(t.total);
+    const queda = banco && t.totH ? +banco.disponible - t.totH * (+banco.factor || 1) : 0;
+    $('[data-gen]', f).disabled = !f.emp.value || t.total <= 0 || queda < -0.004;
+    $('[data-gen]', f).textContent = t.total > 0 ? `Generar comprobante por ${L(t.total)}` : 'Generar comprobante';
+  };
+  const cargarHoras = async (pre = []) => {
+    const e = empObj(); hes = []; banco = null;
+    if (!e) { cH.innerHTML = ''; pintar(); return; }
+    setMetodo(e.metodo_pago === 'EFECTIVO' ? 'EFECTIVO' : 'TRANSFERENCIA');
+    if (!e.recibe_salario || !+e.salario_mensual) { cH.innerHTML = '<div class="small muted">No tiene salario mensual: solo se le pueden pagar otros conceptos.</div>'; pintar(); return; }
+    cH.innerHTML = '<div class="muted small">Cargando horas extra…</div>';
+    try {
+      const id = e.id;
+      const [lista, b] = await Promise.all([
+        q(sb.from('pl_horas_extra').select('id,fecha,horas,motivo,origen,hora_inicio,hora_fin').eq('empleado_id', id).eq('tipo', 'extra').eq('estado', 'aprobada').eq('destino', 'compensar').is('pago_extra_id', null).order('fecha', { ascending: false }).limit(300)),
+        q(sb.rpc('pl_banco_horas', { p_emp: id }))]);
+      if (f.emp.value !== id) return;
+      hes = lista; banco = b;
+      cH.innerHTML = `<div class="he-sec"><h4>Horas extra del banco (${hes.length})</h4>${hes.length > 1 ? '<button type="button" class="btn sm borde" data-todos>Marcar todos</button>' : ''}</div>
+        ${hes.length ? `<div class="small muted" style="margin:-4px 0 6px">Disponible: <b>${hrs(b.disponible)}</b> · valor por hora extra ${L(vh() * fh)} <span class="tiny">(${L(vh())} × ${N(fh)})</span></div>
+          <div class="he-lista">${hes.map(x => `<label class="chk he-it"><input type="checkbox" name="hx" value="${x.id}" data-h="${+x.horas}" ${pre.includes(x.id) ? 'checked' : ''}><span class="grow"><b>${DIAS_LARGO[pf(x.fecha).getDay()].slice(0, 3)} ${fc(x.fecha)}</b>${x.hora_inicio ? ` <span class="tiny muted">${horaCorta(x.hora_inicio)} – ${horaCorta(x.hora_fin)}</span>` : ''}<div class="tiny muted">${esc(x.motivo || '')}</div></span><b class="num">${hrs(x.horas)}</b></label>`).join('')}</div>
+          <div class="small" data-resh></div>` : '<div class="small muted">No tiene horas extra aprobadas en el banco.</div>'}`;
+      $$('[name=hx]', cH).forEach(c => c.onchange = pintar);
+      $('[data-todos]', cH) && ($('[data-todos]', cH).onclick = () => { const all = $$('[name=hx]', cH), on = selH().length !== all.length; all.forEach(c => c.checked = on); pintar(); });
+      pintar();
+    } catch (er) { cH.innerHTML = `<div class="err">${esc(errMsg(er))}</div>`; }
+  };
+  const agregarLinea = (c = '', mo = '') => {
+    const r = document.createElement('div'); r.dataset.l = '1'; r.style.cssText = 'display:grid;grid-template-columns:1fr 150px auto;gap:8px;align-items:center';
+    r.innerHTML = `<input class="inp" name="lc" placeholder="Concepto (ej. Bono por meta)" value="${esc(c)}" maxlength="80"><input class="inp" name="lm" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="Monto" value="${mo}"><button type="button" class="btn sm borde" title="Quitar línea">×</button>`;
+    $('button', r).onclick = () => { r.remove(); pintar(); };
+    $$('input', r).forEach(i => i.oninput = pintar);
+    cL.appendChild(r); pintar(); return r;
+  };
+  $('[data-addl]', f).onclick = () => $('[name=lc]', agregarLinea())?.focus();
+  $$('[data-m]', f).forEach(b => b.onclick = () => setMetodo(b.dataset.m));
+  f.titulo.oninput = () => { tituloTocado = !!f.titulo.value.trim(); };
+  f.emp.onchange = () => cargarHoras();
+  f.onsubmit = async ev => {
+    ev.preventDefault();
+    const e = empObj(), t = totales(), x = formData(f);
+    const lineas = $$('[data-l]', cL).map(r => ({ concepto: $('[name=lc]', r).value.trim(), monto: Math.round((+$('[name=lm]', r).value || 0) * 100) / 100 })).filter(l => l.concepto || l.monto);
+    if (lineas.some(l => !l.concepto || l.monto <= 0)) return toast('Cada línea necesita concepto y monto mayor que cero', true);
+    if (!x.titulo.trim()) return toast('Escribe qué se paga', true);
+    const detalle = [t.totH ? `${hrs(t.totH)} de horas extra por ${L(t.mH)}` : '', ...lineas.map(l => `${esc(l.concepto)} ${L(l.monto)}`)].filter(Boolean).join(' · ');
+    if (!await confirmar('Generar comprobante', `${esc(e.nombre)}: <b>${esc(x.titulo.trim())}</b> por <b>${L(t.total)}</b> (${detalle}), ${x.metodo === 'EFECTIVO' ? 'en efectivo' : 'por transferencia'} el ${fc(x.fecha)}.${t.totH ? ' Esas horas salen del banco y no entran a la planilla.' : ''} El empleado recibe el aviso para confirmarlo.`, 'Generar')) return;
+    const bt = $('[data-gen]', f); bt.disabled = true;
+    try {
+      const id = await q(sb.rpc('pl_crear_pago_aparte', { p_emp: e.id, p_fecha_pago: x.fecha, p_metodo: x.metodo, p_titulo: x.titulo.trim(), p_horas: selH().map(c => c.value), p_lineas: lineas, p_nota: x.nota || null }));
+      h.cerrar(); toast('Comprobante generado'); location.hash = `#/pago/${id}`;
+    } catch (er) { bt.disabled = false; toast(errMsg(er), true); }
+  };
+  if (f.emp.value) cargarHoras(horas); else pintar();
 }
 
 async function vMisPrestamos() {
@@ -4274,7 +4399,7 @@ function htmlBanco(b) {
     <div><div class="k">Horas ganadas para descanso</div><div class="v">${hrs(b.ganadas)}</div><div class="tiny muted">usadas ${hrs(b.usadas)}${+b.descanso_pendiente ? ` · ${hrs(b.descanso_pendiente)} por aprobar` : ''}${+b.ajustes ? ` · incluye ajustes ${+b.ajustes > 0 ? '+' : '−'}${hrs(Math.abs(b.ajustes))}` : ''}</div></div>
     <div><div class="k">Horas extra pagadas</div><div class="v">${hrs(b.pagadas)}</div>${+b.extra_pendiente ? `<div class="tiny muted">${hrs(b.extra_pendiente)} por aprobar</div>` : ''}</div></div>`;
 }
-const etiquetaHoras = h => h.tipo === 'descanso' ? 'Descanso compensatorio' : h.estado === 'aprobada' ? (h.destino === 'pagar' ? 'Horas extra · se pagan' : 'Horas extra · a descanso') : `Horas extra${h.preferencia ? ` · prefiere ${h.preferencia === 'pagar' ? 'pago' : 'descanso'}` : ''}`;
+const etiquetaHoras = h => h.tipo === 'descanso' ? 'Descanso compensatorio' : h.estado === 'aprobada' ? (h.pago_extra_id ? 'Horas extra · pagadas aparte' : h.destino === 'pagar' ? 'Horas extra · se pagan' : 'Horas extra · a descanso') : `Horas extra${h.preferencia ? ` · prefiere ${h.preferencia === 'pagar' ? 'pago' : 'descanso'}` : ''}`;
 async function vMiTiempo(tab) {
   const tabs = [['vacaciones', 'Vacaciones'], ['permisos', 'Permisos'], ['horas', 'Horas extra'], ['feriados', 'Feriados']];
   if (!tabs.some(t => t[0] === tab)) tab = 'vacaciones';
@@ -4894,7 +5019,7 @@ async function vCombustible(perId) {
 }
 
 /* ===================== ADMIN: historial ===================== */
-const TABLAS = { pl_empleados: 'Empleado', pl_periodos: 'Planilla', pl_asistencia: 'Asistencia', pl_adelantos: 'Adelanto', pl_prestamos: 'Préstamo', pl_prestamo_pagos: 'Abono a préstamo', pl_movimientos: 'Línea de planilla', pl_comprobantes: 'Comprobante', pl_vacaciones: 'Vacaciones', pl_odometro: 'Odómetro', pl_odometro_cambios: 'Cambio de odómetro', pl_parametros: 'Ajuste', pl_admins: 'Administrador', pl_conceptos: 'Concepto', pl_supervisores: 'Supervisor', pl_plantillas: 'Plantilla de cálculo', pl_permisos: 'Permiso', pl_horas_extra: 'Horas extra', pl_constancias: 'Constancia', pl_marcajes: 'Marcaje', pl_horarios: 'Horario', pl_horario_plantillas: 'Plantilla de horario', pl_pagos_extra: 'Pago de combustible/depreciación', pl_constancia_solicitudes: 'Solicitud de constancia' };
+const TABLAS = { pl_empleados: 'Empleado', pl_periodos: 'Planilla', pl_asistencia: 'Asistencia', pl_adelantos: 'Adelanto', pl_prestamos: 'Préstamo', pl_prestamo_pagos: 'Abono a préstamo', pl_movimientos: 'Línea de planilla', pl_comprobantes: 'Comprobante', pl_vacaciones: 'Vacaciones', pl_odometro: 'Odómetro', pl_odometro_cambios: 'Cambio de odómetro', pl_parametros: 'Ajuste', pl_admins: 'Administrador', pl_conceptos: 'Concepto', pl_supervisores: 'Supervisor', pl_plantillas: 'Plantilla de cálculo', pl_permisos: 'Permiso', pl_horas_extra: 'Horas extra', pl_constancias: 'Constancia', pl_marcajes: 'Marcaje', pl_horarios: 'Horario', pl_horario_plantillas: 'Plantilla de horario', pl_pagos_extra: 'Pago aparte (combustible, depreciación u otro)', pl_constancia_solicitudes: 'Solicitud de constancia' };
 const OMITIR = ['actualizado_en', 'generado_en', 'datos', 'creado_en'];
 async function vHistorial() {
   cargando();
@@ -5023,7 +5148,7 @@ function htmlLiquidacion(e, r, impresion = false) {
 
 /* ===================== arranque ===================== */
 // Versión de esta copia de la app. Debe coincidir con version.json; al publicar una nueva se suben las dos.
-const APP_VERSION = '80';
+const APP_VERSION = '81';
 /* Actualización automática: la app revisa version.json (archivo pequeño) al abrir, al volver a la app y cada 15 minutos.
    Si hay una versión nueva: si la persona no está escribiendo ni tiene una ventana abierta, recarga sola;
    si está en medio de algo, muestra un aviso con el botón "Actualizar". */
