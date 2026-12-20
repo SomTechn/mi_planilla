@@ -624,8 +624,7 @@ button.lnk{background:none;border:0;padding:0;color:var(--azul2);font-weight:600
   table.t.tarj tr.click:active{background:#F7FAFF}
   .tscroll:has(>table.t.tarj){overflow-x:visible}
 }
-/* Privacidad en Marcajes: nombre de quien mira y uno a la vez en el celular */
-#marca-agua{position:fixed;inset:0;pointer-events:none;z-index:9999;background-repeat:repeat}
+/* Privacidad en Marcajes: uno a la vez en el celular */
 .mk-movil{display:none}
 .mk-movil .chip{font-size:11px}
 .mk-dia-mio .mk-linea{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid #EEF2F8}
@@ -1461,7 +1460,6 @@ function barraInferior(items) {
   return elegidos.slice(0, 5);
 }
 function shell(html) {
-  document.getElementById('marca-agua')?.remove();
   const h = location.hash;
   const items = navItems();
   const on = href => seccion(h) === seccion(href) ? 'on' : '';
@@ -3187,17 +3185,6 @@ function abrirMarcaje(r, { urls, nombre, ints = [], rsDia = null, recargar }) {
     $('[data-f="rech"]', h.el) && ($('[data-f="rech"]', h.el).onsubmit = async ev => { ev.preventDefault(); const x = formData(ev.target); try { await q(sb.rpc('pl_revisar_marcajes', { p_ids: [r.id], p_accion: 'rechazar', p_motivo: x.motivo })); fin('Marcaje rechazado; el empleado puede volver a marcar'); } catch (er) { toast(errMsg(er), true); } });
 }
 
-/* Nombre de quien mira, suave sobre la pantalla de Marcajes: si alguien comparte una captura, se sabe de qué cuenta salió */
-function marcaAgua() {
-  const quien = S.yo ? corto(S.yo.nombre) : String(S.user?.email || '').split('@')[0];
-  const cuando = new Date().toLocaleString('es-HN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Tegucigalpa' });
-  const txt = `Visto por ${quien} · ${cuando}`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="440" height="170"><text x="220" y="92" text-anchor="middle" transform="rotate(-18 220 92)" font-family="system-ui,-apple-system,Segoe UI,Arial,sans-serif" font-size="15" font-weight="600" fill="rgba(10,42,102,0.13)" stroke="rgba(255,255,255,0.35)" stroke-width="0.8" paint-order="stroke">${esc(txt)}</text></svg>`;
-  let d = document.getElementById('marca-agua');
-  if (!d) { d = document.createElement('div'); d.id = 'marca-agua'; d.setAttribute('aria-hidden', 'true'); document.body.appendChild(d); }
-  d.style.backgroundImage = `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
-}
-setInterval(() => { if (document.getElementById('marca-agua')) marcaAgua(); }, 60000);
 /* ===================== MARCAJES: revisión por día y por quincena ===================== */
 const EST_MK = { pendiente: 'Por revisar', aprobado: 'Aprobado', rechazado: 'Rechazado' };
 const quincenasSalario = () => q(sb.from('pl_periodos').select('id,nombre,estado,fecha_inicio,fecha_fin,codigo').eq('tipo', 'salario').order('fecha_inicio', { ascending: false }).limit(24));
@@ -3256,7 +3243,6 @@ async function vMarcajesDia(fecha) {
         <div class="mk-movil"><span class="chip gris">${mm.length} de 4 marcas</span>${np ? `<span class="chip warn">${np} por revisar</span>` : ''}${na ? `<span class="mk-al">Con alertas</span>` : ''}${rs[e.id]?.falta ? '<span class="chip red">Falta</span>' : ''}<button type="button" class="btn sm borde mk-ver" data-ver="${e.id}">Ver marcas</button></div></td>${TIPOS_MARCA.map(([t]) => `<td>${celda(e, t, d[t])}</td>`).join('')}<td>${result(e)}</td></tr>`; }).join('')}
     </tbody></table></div>
     ${rows.some(r => r.anulado) ? `<p class="small muted" style="margin-top:10px">Rechazados o anulados este día: ${rows.filter(r => r.anulado).map(r => `${esc(corto(emps0.find(e => e.id === r.empleado_id)?.nombre || ''))} (${nomMarca(r.tipo).toLowerCase()} ${hora(r.marcado_en)}: ${esc(r.motivo_anulacion || '')})`).join(', ')}</p>` : ''}`);
-  marcaAgua();
   const recargar = () => vMarcajesDia(fecha);
   // En el celular se ve un empleado a la vez: la lista muestra solo nombres y se abre uno con «Ver marcas»
   $$('[data-ver]', m).forEach(b => b.onclick = () => {
@@ -3335,7 +3321,6 @@ async function vMarcajesEmpleado(empId, perId) {
     <div class="tscroll"><table class="t marcas-t mk-emp-t"><thead><tr><th>Día</th><th>Entrada</th><th>Salida a almuerzo</th><th>Regreso</th><th>Salida</th><th>Resultado</th></tr></thead><tbody>
       ${dias.map(f => { const r = rs[f]; const fut = f > hoy; return `<tr class="${r?.falta && !ausencia(f) ? 'q-falta' : ''} ${f === hoy ? 'mk-hoy' : ''} ${fut ? 'mk-fut' : ''}"><td><a href="#/marcajes/${f}" class="mk-emp"><b>${DIAS_LARGO[pf(f).getDay()].slice(0, 3)} ${fc(f).slice(0, 5)}</b></a>${f === hoy ? ' <span class="chip" style="padding:0 6px">Hoy</span>' : ''}<div class="tiny muted">${!r || r.sin_horario ? 'Sin horario' : r.libre ? 'Libre' : horarioTxt(r)}</div></td>${fut ? '<td colspan="5" class="muted small">Todavía no llega</td>' : TIPOS_MARCA.map(([tp]) => `<td>${celda(f, tp)}</td>`).join('') + `<td>${resultado(f)}</td>`}</tr>`; }).join('')}
     </tbody></table></div>`);
-  marcaAgua();
   const recargar = () => vMarcajesEmpleado(e.id, per.id);
   $('#sele', m).onchange = ev => ir(ev.target.value);
   $('#selq', m).onchange = ev => ir(e.id, ev.target.value);
@@ -3377,7 +3362,6 @@ async function vMarcajesQuincena(perId) {
       ${filas.map(f => `<tr class="click" data-emp="${f.id}"><td><b>${esc(f.nombre)}</b>${f.sinH ? `<div class="tiny" style="color:#8A6A00">${f.sinH} días sin horario</div>` : ''}</td><td class="r">${f.conH}</td><td class="r">${f.marc}</td><td class="r">${f.faltas ? `<span class="chip red">${f.faltas}</span>` : '—'}</td><td class="r">${f.tarde ? `<span style="color:#B42318;font-weight:600">${hhmm(f.tarde)}</span><div class="tiny muted">${f.nTarde} día${f.nTarde > 1 ? 's' : ''}</div>` : '—'}</td><td class="r">${f.extra ? `<b>${hhmm(f.extra)}</b>${f.heAp ? `<div class="tiny" style="color:var(--verde,#0E8A5F)">${hhmm(f.heAp * 60)} aprobadas</div>` : ''}${f.heCand ? `<div class="tiny" style="color:#8A6A00">${f.heCand} día${f.heCand > 1 ? 's' : ''} por aprobar</div>` : ''}` : '—'}</td><td class="r">${f.pend ? `<span class="chip warn">${f.pend}</span>` : '—'}</td></tr>`).join('')}
     </tbody></table></div>
     <p class="small muted" style="margin-top:10px">Tolerancia de llegada tarde y mínimo para horas extra se configuran en Ajustes. Toca un empleado para ver toda su quincena con cada marcaje.</p>`);
-  marcaAgua();
   $('#selq', m).onchange = e => location.hash = `#/marcajes/q/${e.target.value}`;
   $$('[data-emp]', m).forEach(tr => tr.onclick = () => location.hash = `#/marcajes/emp/${tr.dataset.emp}/${per.id}`);
   $('#he-q', m) && ($('#he-q', m).onclick = () => aprobarExtraMarcaje(candHe, () => vMarcajesQuincena(per.id)));
@@ -5214,7 +5198,7 @@ function htmlLiquidacion(e, r, impresion = false) {
 
 /* ===================== arranque ===================== */
 // Versión de esta copia de la app. Debe coincidir con version.json; al publicar una nueva se suben las dos.
-const APP_VERSION = '82';
+const APP_VERSION = '83';
 /* Actualización automática: la app revisa version.json (archivo pequeño) al abrir, al volver a la app y cada 15 minutos.
    Si hay una versión nueva: si la persona no está escribiendo ni tiene una ventana abierta, recarga sola;
    si está en medio de algo, muestra un aviso con el botón "Actualizar". */
