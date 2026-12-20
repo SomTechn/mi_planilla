@@ -1659,6 +1659,7 @@ function pantallaPin({ modo, titulo, sub, bio = false, permitirOlvido = true, ca
 async function salirPorPin(msg) { pinGuardar(null); bloqueada = false; document.body.classList.remove('bloqueada'); await salir(); if (msg) toast(msg, true); }
 // Pide el PIN (o lo crea si este teléfono aún no tiene). Devuelve true cuando la app queda desbloqueada.
 async function candado({ inicio = false } = {}) {
+  return true; // DEMO: sin PIN
   if (!S.user) return true;
   let recien = false; try { recien = sessionStorage.getItem('mp_recien') === '1'; sessionStorage.removeItem('mp_recien'); } catch (_) { }
   bloqueada = true; document.body.classList.add('bloqueada');
