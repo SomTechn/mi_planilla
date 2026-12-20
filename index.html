@@ -3011,6 +3011,8 @@ function tomarSelfie(op = {}) {
   });
 }
 const celMia = r => !r ? '—' : `${hora(r.marcado_en)}${r.estado === 'pendiente' ? ' <span class="chip warn" style="font-size:10px">por revisar</span>' : r.estado === 'rechazado' ? ' <span class="chip red" style="font-size:10px">rechazado</span>' : ''}${r.hora_original ? '<span class="mk-tag">corregido</span>' : r.origen === 'admin' ? '<span class="mk-tag">agregado</span>' : ''}${r.alertas?.length ? `<span class="mk-tag al">${esc(ALERTAS_MK[r.alertas[0]]?.[0] || 'Alerta')}${r.alertas.length > 1 ? ' +' + (r.alertas.length - 1) : ''}</span>` : ''}`;
+// textos de alertas escritos para supervisión, dichos al propio empleado
+const paraMi = t => String(t).replace(/^Marcó /, 'Marcaste ').replace(/^Se movió /, 'Te moviste ').replace(/^El empleado pidió agregar este marcaje porque no marcó/, 'Pediste agregar esta marca porque no marcaste');
 // Detalle de un día para el propio empleado: sus 4 marcas con foto, alertas, correcciones y rechazos (solo lo suyo)
 async function detalleDiaMio(fecha, x) {
   const anul = x._anul || [];
@@ -3018,10 +3020,10 @@ async function detalleDiaMio(fecha, x) {
   const linea = (nombre, r) => {
     if (!r) return `<div class="mk-linea"><span class="sinfoto"></span><div><b>${nombre}</b> <span class="muted">· no marcaste</span></div></div>`;
     const ext = [];
-    if (r.hora_original) ext.push(`Se corrigió la hora: marcaste a las ${hora(r.hora_original)} y quedó a las ${hora(r.marcado_en)}.${r.motivo_edicion ? ' Motivo: ' + esc(r.motivo_edicion) : ''}`);
+    if (r.hora_original) ext.push(`Se corrigió la hora de ${hora(r.hora_original)} a ${hora(r.marcado_en)}${r.motivo_edicion ? ' · Motivo: ' + esc(r.motivo_edicion) : ''}`);
     else if (r.origen === 'admin') ext.push(`Lo agregó supervisión porque no marcaste.${(r.motivo_edicion || r.nota) ? ' Motivo: ' + esc(r.motivo_edicion || r.nota) : ''}`);
     else if (r.origen === 'solicitud') ext.push(`Lo pediste con «Olvidé marcar».${r.motivo_edicion ? ' ' + esc(r.motivo_edicion) : ''}`);
-    (r.alertas || []).forEach(a => ext.push(`<span class="mk-tag al" style="margin-left:0">${esc(ALERTAS_MK[a]?.[0] || a)}</span> ${esc(ALERTAS_MK[a]?.[1] || '')}${a === 'fuera_zona' && r.distancia_m != null ? ` (a ${N(r.distancia_m)} m de la zona)` : ''}`));
+    (r.alertas || []).forEach(a => ext.push(`<span class="mk-tag al" style="margin-left:0">${esc(ALERTAS_MK[a]?.[0] || a)}</span> ${esc(paraMi(ALERTAS_MK[a]?.[1] || ''))}${a === 'fuera_zona' && r.distancia_m != null ? ` (a ${N(r.distancia_m)} m de la zona)` : ''}`));
     if (r.nota && r.origen === 'empleado') ext.push(`Tu nota: ${esc(r.nota)}`);
     return `<div class="mk-linea">${urls[r.foto_path] ? `<img src="${urls[r.foto_path]}" alt="">` : '<span class="sinfoto"></span>'}<div><b>${nombre}</b> · ${hora(r.marcado_en)} <span class="chip ${r.estado === 'aprobado' ? 'ok' : r.estado === 'rechazado' ? 'red' : 'warn'}" style="font-size:10px">${EST_MK[r.estado] || ''}</span>${ext.map(t => `<span class="tiny muted">${t}</span>`).join('')}</div></div>`;
   };
