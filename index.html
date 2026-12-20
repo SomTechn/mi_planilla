@@ -3190,7 +3190,7 @@ function marcaAgua() {
   const quien = S.yo ? corto(S.yo.nombre) : String(S.user?.email || '').split('@')[0];
   const cuando = new Date().toLocaleString('es-HN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Tegucigalpa' });
   const txt = `Visto por ${quien} · ${cuando}`;
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="560" height="260"><text x="280" y="130" text-anchor="middle" transform="rotate(-20 280 130)" font-family="system-ui,-apple-system,Segoe UI,Arial,sans-serif" font-size="15" font-weight="600" fill="rgba(10,42,102,0.13)" stroke="rgba(255,255,255,0.35)" stroke-width="0.8" paint-order="stroke">${esc(txt)}</text></svg>`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="440" height="170"><text x="220" y="92" text-anchor="middle" transform="rotate(-18 220 92)" font-family="system-ui,-apple-system,Segoe UI,Arial,sans-serif" font-size="15" font-weight="600" fill="rgba(10,42,102,0.13)" stroke="rgba(255,255,255,0.35)" stroke-width="0.8" paint-order="stroke">${esc(txt)}</text></svg>`;
   let d = document.getElementById('marca-agua');
   if (!d) { d = document.createElement('div'); d.id = 'marca-agua'; d.setAttribute('aria-hidden', 'true'); document.body.appendChild(d); }
   d.style.backgroundImage = `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
