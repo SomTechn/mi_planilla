@@ -624,6 +624,25 @@ button.lnk{background:none;border:0;padding:0;color:var(--azul2);font-weight:600
   table.t.tarj tr.click:active{background:#F7FAFF}
   .tscroll:has(>table.t.tarj){overflow-x:visible}
 }
+/* Privacidad en Marcajes: nombre de quien mira y uno a la vez en el celular */
+#marca-agua{position:fixed;inset:0;pointer-events:none;z-index:9999;background-repeat:repeat}
+.mk-movil{display:none}
+.mk-movil .chip{font-size:11px}
+.mk-dia-mio .mk-linea{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:10px 0;border-bottom:1px solid #EEF2F8}
+.mk-dia-mio .mk-linea:last-child{border-bottom:0}
+.mk-dia-mio .mk-linea img,.mk-dia-mio .mk-linea .sinfoto{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#E6F0FE}
+.mk-dia-mio .mk-linea .tiny{display:block;margin-top:2px}
+.mk-tag{display:inline-block;font-size:10px;font-weight:600;padding:1px 6px;border-radius:999px;background:#EEF2F8;color:var(--gris);margin-left:4px;vertical-align:1px}
+.mk-tag.al{background:#FDEBD3;color:#9A4A00}
+@media (max-width:640px){
+  .mk-movil{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px}
+  .mk-movil .mk-ver{margin-left:auto}
+  table.marcas-t.tarj tbody tr:not(.mk-abierto) td:not(.tj-tit){display:none}
+  table.marcas-t.tarj tbody tr.mk-abierto{background:#F7FAFF}
+  .mk-alertas .panel.mk-cerrado>:not(h4){display:none}
+  .mk-alertas .panel.mk-cerrado>h4{margin:0;cursor:pointer}
+  .mk-alertas .panel>h4 .mk-ver-al{font-weight:500;font-size:12px;color:var(--azul2);margin-left:6px}
+}
 </style>
 </head>
 <body>
@@ -1442,6 +1461,7 @@ function barraInferior(items) {
   return elegidos.slice(0, 5);
 }
 function shell(html) {
+  document.getElementById('marca-agua')?.remove();
   const h = location.hash;
   const items = navItems();
   const on = href => seccion(h) === seccion(href) ? 'on' : '';
@@ -2990,7 +3010,26 @@ function tomarSelfie(op = {}) {
     abrir();
   });
 }
-const celMia = r => !r ? '—' : `${hora(r.marcado_en)}${r.estado === 'pendiente' ? ' <span class="chip warn" style="font-size:10px">por revisar</span>' : r.estado === 'rechazado' ? ' <span class="chip red" style="font-size:10px">rechazado</span>' : ''}`;
+const celMia = r => !r ? '—' : `${hora(r.marcado_en)}${r.estado === 'pendiente' ? ' <span class="chip warn" style="font-size:10px">por revisar</span>' : r.estado === 'rechazado' ? ' <span class="chip red" style="font-size:10px">rechazado</span>' : ''}${r.hora_original ? '<span class="mk-tag">corregido</span>' : r.origen === 'admin' ? '<span class="mk-tag">agregado</span>' : ''}${r.alertas?.length ? `<span class="mk-tag al">${esc(ALERTAS_MK[r.alertas[0]]?.[0] || 'Alerta')}${r.alertas.length > 1 ? ' +' + (r.alertas.length - 1) : ''}</span>` : ''}`;
+// Detalle de un día para el propio empleado: sus 4 marcas con foto, alertas, correcciones y rechazos (solo lo suyo)
+async function detalleDiaMio(fecha, x) {
+  const anul = x._anul || [];
+  const urls = await urlsFotos([...TIPOS_MARCA.map(([t]) => x[t]?.foto_path), ...anul.map(r => r.foto_path)]);
+  const linea = (nombre, r) => {
+    if (!r) return `<div class="mk-linea"><span class="sinfoto"></span><div><b>${nombre}</b> <span class="muted">· no marcaste</span></div></div>`;
+    const ext = [];
+    if (r.hora_original) ext.push(`Se corrigió la hora: marcaste a las ${hora(r.hora_original)} y quedó a las ${hora(r.marcado_en)}.${r.motivo_edicion ? ' Motivo: ' + esc(r.motivo_edicion) : ''}`);
+    else if (r.origen === 'admin') ext.push(`Lo agregó supervisión porque no marcaste.${(r.motivo_edicion || r.nota) ? ' Motivo: ' + esc(r.motivo_edicion || r.nota) : ''}`);
+    else if (r.origen === 'solicitud') ext.push(`Lo pediste con «Olvidé marcar».${r.motivo_edicion ? ' ' + esc(r.motivo_edicion) : ''}`);
+    (r.alertas || []).forEach(a => ext.push(`<span class="mk-tag al" style="margin-left:0">${esc(ALERTAS_MK[a]?.[0] || a)}</span> ${esc(ALERTAS_MK[a]?.[1] || '')}${a === 'fuera_zona' && r.distancia_m != null ? ` (a ${N(r.distancia_m)} m de la zona)` : ''}`));
+    if (r.nota && r.origen === 'empleado') ext.push(`Tu nota: ${esc(r.nota)}`);
+    return `<div class="mk-linea">${urls[r.foto_path] ? `<img src="${urls[r.foto_path]}" alt="">` : '<span class="sinfoto"></span>'}<div><b>${nombre}</b> · ${hora(r.marcado_en)} <span class="chip ${r.estado === 'aprobado' ? 'ok' : r.estado === 'rechazado' ? 'red' : 'warn'}" style="font-size:10px">${EST_MK[r.estado] || ''}</span>${ext.map(t => `<span class="tiny muted">${t}</span>`).join('')}</div></div>`;
+  };
+  hoja(`Tus marcas · ${DIAS_LARGO[pf(fecha).getDay()]} ${fc(fecha)}`, `<div class="mk-dia-mio">${TIPOS_MARCA.map(([t, n]) => linea(n, x[t])).join('')}</div>
+    ${anul.length ? `<h4 style="margin:14px 0 4px">Marcas que no valen</h4><div class="mk-dia-mio">${anul.map(r => `<div class="mk-linea">${urls[r.foto_path] ? `<img src="${urls[r.foto_path]}" alt="">` : '<span class="sinfoto"></span>'}<div><b>${nomMarca(r.tipo)}</b> · ${hora(r.marcado_en)} <span class="chip red" style="font-size:10px">${r.estado === 'rechazado' ? 'Rechazado' : 'Anulado'}</span>${r.motivo_anulacion ? `<span class="tiny muted">Motivo: ${esc(r.motivo_anulacion)}</span>` : ''}</div></div>`).join('')}</div>` : ''}
+    ${horasTrabajadas(x) != null ? `<p class="small" style="margin:12px 0 0">Trabajaste <b>${fmtHoras(horasTrabajadas(x))}</b> este día.</p>` : ''}
+    <p class="small muted" style="margin:10px 0 0">Si algo no está bien, habla con tu supervisor.</p>`);
+}
 // Recordatorio de marcaje para el empleado (aparece arriba en sus pantallas)
 let _recMk = null;
 async function recordatorioMarcaje(main) {
@@ -3017,9 +3056,10 @@ async function vMarcar() {
   cargarRostro(); // va preparando el detector de rostro para que esté listo al abrir la cámara
   gpsBuscar(); // y la ubicación, para que al marcar ya esté lista
   const hoy = iso(hoyHN());
-  const rows = await q(sb.from('pl_marcajes').select('*').eq('empleado_id', S.yo.id).eq('anulado', false).gte('fecha', addDias(hoy, -13)).order('marcado_en', { ascending: false }));
+  const todos = await q(sb.from('pl_marcajes').select('*').eq('empleado_id', S.yo.id).gte('fecha', addDias(hoy, -13)).order('marcado_en', { ascending: false }));
+  const rows = todos.filter(r => !r.anulado);
   let mh = null; try { mh = await q(sb.rpc('pl_mi_horario')); } catch (_) { }
-  const dias = {}; rows.forEach(r => (dias[r.fecha] = dias[r.fecha] || {})[r.tipo] = r);
+  const dias = {}; todos.forEach(r => { const dd = dias[r.fecha] = dias[r.fecha] || {}; if (!r.anulado) dd[r.tipo] = r; else (dd._anul = dd._anul || []).push(r); });
   const d = dias[hoy] || {};
   const opciones = TIPOS_MARCA.filter(([t]) => !d[t] && (t === 'entrada' || d.entrada) && !d.salida);
   // ¿quedó un marcaje a medias en la última media hora? (se tocó "Marcar" y no llegó a guardarse)
@@ -3042,8 +3082,9 @@ async function vMarcar() {
       <button class="btn pri grande" id="bm" disabled>${ICON.marca}Elige qué vas a marcar</button></form></div>`
       : `<div class="vacio"><b>Día completo</b>Ya marcaste tu salida. Trabajaste ${fmtHoras(horasTrabajadas(d))}.</div>`}
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:22px 0 10px;flex-wrap:wrap"><h2>Últimos 14 días</h2><button class="btn sm borde" id="olvido">Olvidé marcar</button></div>
-    ${Object.keys(dias).length ? `<div class="tscroll"><table class="t"><thead><tr><th>Fecha</th><th>Entrada</th><th>Almuerzo</th><th>Salida</th><th class="r">Horas</th></tr></thead><tbody>${Object.entries(dias).map(([f, x]) => `<tr><td>${DIAS_LARGO[pf(f).getDay()].slice(0, 3)} ${fc(f)}</td><td>${celMia(x.entrada)}</td><td class="small">${x.almuerzo_inicio ? `${hora(x.almuerzo_inicio.marcado_en)} – ${hora(x.almuerzo_fin?.marcado_en)}` : '—'}</td><td>${celMia(x.salida)}</td><td class="r num">${fmtHoras(horasTrabajadas(x))}</td></tr>`).join('')}</tbody></table></div>` : '<div class="vacio">Sin marcajes todavía.</div>'}`);
+    ${Object.keys(dias).length ? `<div class="tscroll"><table class="t"><thead><tr><th>Fecha</th><th>Entrada</th><th>Almuerzo</th><th>Salida</th><th class="r">Horas</th><th></th></tr></thead><tbody>${Object.entries(dias).map(([f, x]) => { const av = TIPOS_MARCA.some(([t]) => x[t] && (x[t].alertas?.length || x[t].hora_original || x[t].origen === 'admin')) || x._anul?.length; return `<tr><td>${DIAS_LARGO[pf(f).getDay()].slice(0, 3)} ${fc(f)}</td><td>${celMia(x.entrada)}</td><td class="small">${x.almuerzo_inicio ? `${hora(x.almuerzo_inicio.marcado_en)} – ${hora(x.almuerzo_fin?.marcado_en)}` : '—'}</td><td>${celMia(x.salida)}</td><td class="r num">${fmtHoras(horasTrabajadas(x))}</td><td class="r"><button type="button" class="btn sm ${av ? 'ama' : 'borde'}" data-detalle="${f}">${av ? 'Ver detalle ⚠' : 'Ver detalle'}</button></td></tr>`; }).join('')}</tbody></table></div>` : '<div class="vacio">Sin marcajes todavía.</div>'}`);
   const tic = setInterval(() => { const el = $('#reloj'); if (!el) return clearInterval(tic); el.textContent = hora(new Date()); }, 15000);
+  $$('[data-detalle]', m).forEach(b => b.onclick = () => detalleDiaMio(b.dataset.detalle, dias[b.dataset.detalle] || {}));
   $('#olvido', m).onclick = () => {
     const fechas = [0, 1, 2, 3].map(n => addDias(hoy, -n));
     const h = hoja('Olvidé marcar', `<form style="display:grid;gap:12px"><p class="small muted" style="margin:0">Pide agregar un marcaje que olvidaste (hasta 3 días atrás). Tu supervisor lo revisa.</p>
@@ -3144,6 +3185,17 @@ function abrirMarcaje(r, { urls, nombre, ints = [], rsDia = null, recargar }) {
     $('[data-f="rech"]', h.el) && ($('[data-f="rech"]', h.el).onsubmit = async ev => { ev.preventDefault(); const x = formData(ev.target); try { await q(sb.rpc('pl_revisar_marcajes', { p_ids: [r.id], p_accion: 'rechazar', p_motivo: x.motivo })); fin('Marcaje rechazado; el empleado puede volver a marcar'); } catch (er) { toast(errMsg(er), true); } });
 }
 
+/* Nombre de quien mira, suave sobre la pantalla de Marcajes: si alguien comparte una captura, se sabe de qué cuenta salió */
+function marcaAgua() {
+  const quien = S.yo ? corto(S.yo.nombre) : String(S.user?.email || '').split('@')[0];
+  const cuando = new Date().toLocaleString('es-HN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: 'numeric', minute: '2-digit', timeZone: 'America/Tegucigalpa' });
+  const txt = `Visto por ${quien} · ${cuando}`;
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="360" height="200"><text x="180" y="100" text-anchor="middle" transform="rotate(-24 180 100)" font-family="system-ui,-apple-system,Segoe UI,Arial,sans-serif" font-size="15" font-weight="600" fill="rgba(10,42,102,0.11)">${esc(txt)}</text></svg>`;
+  let d = document.getElementById('marca-agua');
+  if (!d) { d = document.createElement('div'); d.id = 'marca-agua'; d.setAttribute('aria-hidden', 'true'); document.body.appendChild(d); }
+  d.style.backgroundImage = `url("data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}")`;
+}
+setInterval(() => { if (document.getElementById('marca-agua')) marcaAgua(); }, 60000);
 /* ===================== MARCAJES: revisión por día y por quincena ===================== */
 const EST_MK = { pendiente: 'Por revisar', aprobado: 'Aprobado', rechazado: 'Rechazado' };
 const quincenasSalario = () => q(sb.from('pl_periodos').select('id,nombre,estado,fecha_inicio,fecha_fin,codigo').eq('tipo', 'salario').order('fecha_inicio', { ascending: false }).limit(24));
@@ -3197,10 +3249,20 @@ async function vMarcajesDia(fecha) {
     ${(() => { const sg = ints.filter(i => i.estado !== 'guardado' && i.estado !== 'cancelado' && !(por[i.empleado_id] || {})[i.tipo]); return sg.length ? `<div class="mk-alertas"><div class="panel"><h4>Intentaron marcar y no se guardó (${sg.length})</h4>${sg.map(i => `<div class="small">${esc(corto(emps0.find(e => e.id === i.empleado_id)?.nombre || ''))} · ${nomMarca(i.tipo).toLowerCase()} ${hora(i.iniciado_en)} <span class="tiny muted">${intTxt(i)}</span></div>`).join('')}</div></div>` : ''; })()}
     <div class="mk-ley"><span><i class="mk-pt pendiente"></i>Por revisar</span><span><i class="mk-pt aprobado"></i>Aprobado</span><span class="small muted">Los marcajes sin alertas se aprueban solos. Toca un marcaje para aprobar, editar la hora o rechazar. Toca el nombre para ver su quincena.</span></div>
     <div class="tscroll"><table class="t marcas-t"><thead><tr><th>Empleado</th><th>Entrada</th><th>Salida a almuerzo</th><th>Regreso</th><th>Salida</th><th>Resultado</th></tr></thead><tbody>
-      ${lista.map(e => { const d = por[e.id] || {}; return `<tr><td><a class="mk-emp" href="#/marcajes/emp/${e.id}/${per?.id || ''}" title="Ver su quincena"><b>${esc(e.nombre)}</b></a><div class="tiny muted">Horario: ${horarioTxt(rs[e.id] && !rs[e.id].sin_horario ? rs[e.id] : null)}</div></td>${TIPOS_MARCA.map(([t]) => `<td>${celda(e, t, d[t])}</td>`).join('')}<td>${result(e)}</td></tr>`; }).join('')}
+      ${lista.map(e => { const d = por[e.id] || {}; const mm = Object.values(d), np = mm.filter(r => r.estado === 'pendiente').length, na = mm.filter(r => r.alertas?.length).length;
+        return `<tr data-fila="${e.id}"><td><a class="mk-emp" href="#/marcajes/emp/${e.id}/${per?.id || ''}" title="Ver su quincena"><b>${esc(e.nombre)}</b></a><div class="tiny muted">Horario: ${horarioTxt(rs[e.id] && !rs[e.id].sin_horario ? rs[e.id] : null)}</div>
+        <div class="mk-movil"><span class="chip gris">${mm.length} de 4 marcas</span>${np ? `<span class="chip warn">${np} por revisar</span>` : ''}${na ? `<span class="mk-al">Con alertas</span>` : ''}${rs[e.id]?.falta ? '<span class="chip red">Falta</span>' : ''}<button type="button" class="btn sm borde mk-ver" data-ver="${e.id}">Ver marcas</button></div></td>${TIPOS_MARCA.map(([t]) => `<td>${celda(e, t, d[t])}</td>`).join('')}<td>${result(e)}</td></tr>`; }).join('')}
     </tbody></table></div>
     ${rows.some(r => r.anulado) ? `<p class="small muted" style="margin-top:10px">Rechazados o anulados este día: ${rows.filter(r => r.anulado).map(r => `${esc(corto(emps0.find(e => e.id === r.empleado_id)?.nombre || ''))} (${nomMarca(r.tipo).toLowerCase()} ${hora(r.marcado_en)}: ${esc(r.motivo_anulacion || '')})`).join(', ')}</p>` : ''}`);
+  marcaAgua();
   const recargar = () => vMarcajesDia(fecha);
+  // En el celular se ve un empleado a la vez: la lista muestra solo nombres y se abre uno con «Ver marcas»
+  $$('[data-ver]', m).forEach(b => b.onclick = () => {
+    const tr = b.closest('tr'), abrir = !tr.classList.contains('mk-abierto');
+    $$('tr.mk-abierto', m).forEach(x => { x.classList.remove('mk-abierto'); const bb = $('[data-ver]', x); if (bb) bb.textContent = 'Ver marcas'; });
+    if (abrir) { tr.classList.add('mk-abierto'); b.textContent = 'Ocultar'; tr.scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  });
+  if (matchMedia('(max-width:640px)').matches) $$('.mk-alertas .panel', m).forEach(pn => { const h4 = $('h4', pn); if (!h4) return; pn.classList.add('mk-cerrado'); h4.insertAdjacentHTML('beforeend', '<span class="mk-ver-al">Ver</span>'); h4.onclick = () => { const c = pn.classList.toggle('mk-cerrado'); $('.mk-ver-al', h4).textContent = c ? 'Ver' : 'Ocultar'; }; });
   $('#fd', m).onchange = e => e.target.value && (location.hash = `#/marcajes/${e.target.value}`);
   $$('[data-d]', m).forEach(b => b.onclick = () => location.hash = `#/marcajes/${addDias(fecha, +b.dataset.d)}`);
   $('#aprobar-dia', m) && ($('#aprobar-dia', m).onclick = async () => { if (!await confirmar('Aprobar marcajes', `Se aprueban ${pend.length} marcajes por revisar del ${fc(fecha)}.`, 'Aprobar')) return; try { const n = await q(sb.rpc('pl_revisar_marcajes', { p_ids: pend.map(r => r.id), p_accion: 'aprobar' })); toast(`${n} marcajes aprobados`); recargar(); } catch (er) { toast(errMsg(er), true); } });
@@ -3271,6 +3333,7 @@ async function vMarcajesEmpleado(empId, perId) {
     <div class="tscroll"><table class="t marcas-t mk-emp-t"><thead><tr><th>Día</th><th>Entrada</th><th>Salida a almuerzo</th><th>Regreso</th><th>Salida</th><th>Resultado</th></tr></thead><tbody>
       ${dias.map(f => { const r = rs[f]; const fut = f > hoy; return `<tr class="${r?.falta && !ausencia(f) ? 'q-falta' : ''} ${f === hoy ? 'mk-hoy' : ''} ${fut ? 'mk-fut' : ''}"><td><a href="#/marcajes/${f}" class="mk-emp"><b>${DIAS_LARGO[pf(f).getDay()].slice(0, 3)} ${fc(f).slice(0, 5)}</b></a>${f === hoy ? ' <span class="chip" style="padding:0 6px">Hoy</span>' : ''}<div class="tiny muted">${!r || r.sin_horario ? 'Sin horario' : r.libre ? 'Libre' : horarioTxt(r)}</div></td>${fut ? '<td colspan="5" class="muted small">Todavía no llega</td>' : TIPOS_MARCA.map(([tp]) => `<td>${celda(f, tp)}</td>`).join('') + `<td>${resultado(f)}</td>`}</tr>`; }).join('')}
     </tbody></table></div>`);
+  marcaAgua();
   const recargar = () => vMarcajesEmpleado(e.id, per.id);
   $('#sele', m).onchange = ev => ir(ev.target.value);
   $('#selq', m).onchange = ev => ir(e.id, ev.target.value);
@@ -3312,6 +3375,7 @@ async function vMarcajesQuincena(perId) {
       ${filas.map(f => `<tr class="click" data-emp="${f.id}"><td><b>${esc(f.nombre)}</b>${f.sinH ? `<div class="tiny" style="color:#8A6A00">${f.sinH} días sin horario</div>` : ''}</td><td class="r">${f.conH}</td><td class="r">${f.marc}</td><td class="r">${f.faltas ? `<span class="chip red">${f.faltas}</span>` : '—'}</td><td class="r">${f.tarde ? `<span style="color:#B42318;font-weight:600">${hhmm(f.tarde)}</span><div class="tiny muted">${f.nTarde} día${f.nTarde > 1 ? 's' : ''}</div>` : '—'}</td><td class="r">${f.extra ? `<b>${hhmm(f.extra)}</b>${f.heAp ? `<div class="tiny" style="color:var(--verde,#0E8A5F)">${hhmm(f.heAp * 60)} aprobadas</div>` : ''}${f.heCand ? `<div class="tiny" style="color:#8A6A00">${f.heCand} día${f.heCand > 1 ? 's' : ''} por aprobar</div>` : ''}` : '—'}</td><td class="r">${f.pend ? `<span class="chip warn">${f.pend}</span>` : '—'}</td></tr>`).join('')}
     </tbody></table></div>
     <p class="small muted" style="margin-top:10px">Tolerancia de llegada tarde y mínimo para horas extra se configuran en Ajustes. Toca un empleado para ver toda su quincena con cada marcaje.</p>`);
+  marcaAgua();
   $('#selq', m).onchange = e => location.hash = `#/marcajes/q/${e.target.value}`;
   $$('[data-emp]', m).forEach(tr => tr.onclick = () => location.hash = `#/marcajes/emp/${tr.dataset.emp}/${per.id}`);
   $('#he-q', m) && ($('#he-q', m).onclick = () => aprobarExtraMarcaje(candHe, () => vMarcajesQuincena(per.id)));
@@ -5148,7 +5212,7 @@ function htmlLiquidacion(e, r, impresion = false) {
 
 /* ===================== arranque ===================== */
 // Versión de esta copia de la app. Debe coincidir con version.json; al publicar una nueva se suben las dos.
-const APP_VERSION = '81';
+const APP_VERSION = '82';
 /* Actualización automática: la app revisa version.json (archivo pequeño) al abrir, al volver a la app y cada 15 minutos.
    Si hay una versión nueva: si la persona no está escribiendo ni tiene una ventana abierta, recarga sola;
    si está en medio de algo, muestra un aviso con el botón "Actualizar". */
