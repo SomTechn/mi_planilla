@@ -5003,10 +5003,13 @@ async function vCombustible(perId) {
     q(sb.from('pl_empleados').select('id,nombre,recibe_combustible').order('nombre')), parametros()]);
   const cambios = await q(sb.from('pl_odometro_cambios').select('*').order('fecha', { ascending: false })).catch(() => []);
   const pagosC = await q(sb.from('pl_pagos_extra').select('*, pl_empleados(nombre)').eq('tipo', 'combustible').eq('periodo', per.id).order('numero'));
+  const marcas = await q(sb.from('pl_marcajes').select('empleado_id,fecha,tipo,marcado_en,estado').in('tipo', ['entrada', 'salida']).eq('anulado', false).gte('fecha', rg.desde).lte('fecha', rg.hasta)).catch(() => []);
+  const marcaDe = (emp, fecha, tipo) => marcas.find(x => x.empleado_id === emp && x.fecha === fecha && x.tipo === tipo && x.estado !== 'rechazado');
+  const lineaMarca = (emp, fecha, tipo) => { const mk = marcaDe(emp, fecha, tipo === 'inicio' ? 'entrada' : 'salida'); return `<div class="tiny" style="color:#0A2A66" title="Hora en que marcó su ${tipo === 'inicio' ? 'entrada' : 'salida'} en Marcar">${tipo === 'inicio' ? 'Entrada' : 'Salida'}: <b>${mk ? hora(mk.marcado_en) : 'sin marcar'}</b>${mk?.estado === 'pendiente' ? ' (por revisar)' : ''}</div>`; };
   const tarifa = +par.tarifa_km || 1.35;
   const ids = [...new Set([...emps.filter(e => e.recibe_combustible).map(e => e.id), ...rows.map(r => r.empleado_id)])];
   const porEmp = id => { const d = {}; rows.filter(r => r.empleado_id === id).forEach(r => (d[r.fecha] = d[r.fecha] || {})[r.tipo] = r); return d; };
-  const celda = (r, emp, fecha, tipo) => r ? `<button class="lnk" data-ed="${r.id}">${N(r.lectura)}</button> ${mapsLink(r.lat, r.lng)}${r.foto_path ? ` <button class="lnk" data-ofoto="${esc(r.foto_path)}" title="Ver foto del odómetro" style="text-decoration:none">${ICON.camara.replace('<svg', '<svg width="16" height="16" style="vertical-align:-3px"')}</button>` : ''}${r.atrasado ? ' <span class="chip warn" style="padding:0 6px">registrado después</span>' : ''}${r.corregido ? ' <span class="chip gris" style="padding:0 6px">corregido</span>' : ''}<div class="tiny muted">${fdt(r.registrado_en).split(', ').pop()}</div>` : (per.estado === 'abierta' ? `<button class="lnk tiny" data-add="${emp}|${fecha}|${tipo}">agregar</button>` : '—');
+  const celda = (r, emp, fecha, tipo) => r ? `<button class="lnk" data-ed="${r.id}">${N(r.lectura)}</button> ${mapsLink(r.lat, r.lng)}${r.foto_path ? ` <button class="lnk" data-ofoto="${esc(r.foto_path)}" title="Ver foto del odómetro" style="text-decoration:none">${ICON.camara.replace('<svg', '<svg width="16" height="16" style="vertical-align:-3px"')}</button>` : ''}${r.atrasado ? ' <span class="chip warn" style="padding:0 6px">registrado después</span>' : ''}${r.corregido ? ' <span class="chip gris" style="padding:0 6px">corregido</span>' : ''}<div class="tiny muted">Odómetro: ${fdt(r.registrado_en).split(', ').pop()}</div>${lineaMarca(emp, fecha, tipo)}` : (per.estado === 'abierta' ? `<button class="lnk tiny" data-add="${emp}|${fecha}|${tipo}">agregar</button>` : '—') + (marcaDe(emp, fecha, tipo === 'inicio' ? 'entrada' : 'salida') ? lineaMarca(emp, fecha, tipo) : '');
   const m = shell(`<div class="top"><div><h1>Combustible</h1><div class="muted small">Del ${fc(rg.desde)} al ${fc(rg.hasta)} · lecturas con hora y ubicación · L ${tarifa} por km</div></div>
       <div class="acc"><select class="inp" id="selp" style="width:auto">${pers.map(p => `<option value="${p.id}" ${p.id === per.id ? 'selected' : ''}>${esc(p.nombre)}</option>`).join('')}</select>
       <button class="btn ama" id="gencomb">${pagosC.some(p => !p.anulado) ? 'Actualizar comprobantes' : 'Generar comprobantes'}</button>${pagosC.some(p => !p.anulado) ? `<button class="btn borde" id="impc">${ICON.print}Imprimir todos</button>` : ''}</div></div>
@@ -5198,7 +5201,7 @@ function htmlLiquidacion(e, r, impresion = false) {
 
 /* ===================== arranque ===================== */
 // Versión de esta copia de la app. Debe coincidir con version.json; al publicar una nueva se suben las dos.
-const APP_VERSION = '83';
+const APP_VERSION = '84';
 /* Actualización automática: la app revisa version.json (archivo pequeño) al abrir, al volver a la app y cada 15 minutos.
    Si hay una versión nueva: si la persona no está escribiendo ni tiene una ventana abierta, recarga sola;
    si está en medio de algo, muestra un aviso con el botón "Actualizar". */
