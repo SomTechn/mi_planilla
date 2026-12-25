@@ -2919,24 +2919,43 @@ function reducirImagen(fuente, max = 720, espejo = false) {
 }
 /* ----- Detección de rostro en la selfie (corre en el teléfono, no envía nada a otro servicio) ----- */
 let _rostroP = null;
+// ¿El detector quedó inservible? Android libera la parte gráfica del teléfono cuando la app pasa un rato en segundo plano,
+// y el detector se quedaba colgado hasta cerrar y abrir la app.
+function rostroRoto() { try { const gl = window.faceapi?.tf?.engine()?.backendInstance?.gpgpu?.gl; return !!(gl && gl.isContextLost && gl.isContextLost()); } catch (_) { return false; } }
+// Reinicia el detector desde cero (motor nuevo y modelo cargado otra vez) sin cerrar la app
+function reiniciarRostro() {
+  _rostroP = null;
+  if (!window.faceapi) return;
+  try { faceapi.nets.tinyFaceDetector.dispose(false); } catch (_) { }
+  try { faceapi.nets.tinyFaceDetector._params = undefined; } catch (_) { }
+  try { faceapi.tf.engine().reset(); } catch (_) { }
+  try { const en = faceapi.tf.engine(); if (en.registry?.webgl || en.backendInstance) { delete en.registry.webgl; en.backendName = null; en.backendInstance = null; en.pendingBackendInit = null; } } catch (_) { } // por si el reinicio no terminó
+}
 // Carga la librería y el modelo una sola vez. Devuelve false si este teléfono no puede (el marcaje queda con alerta "sin rostro").
 function cargarRostro() {
+  if (_rostroP && rostroRoto()) reiniciarRostro();
   if (_rostroP) return _rostroP;
   const cargar = new Promise((ok, mal) => { if (window.faceapi) return ok(); const s = document.createElement('script'); s.src = 'vendor/face-api.js'; s.onload = ok; s.onerror = mal; document.head.appendChild(s); })
+    .then(async () => { const tf = faceapi.tf; if (!tf.getBackend()) { const gpu = await tf.setBackend('webgl').catch(() => false); if (!gpu) await tf.setBackend('cpu'); } await tf.ready(); })
     .then(() => faceapi.nets.tinyFaceDetector.isLoaded || faceapi.nets.tinyFaceDetector.loadFromUri('vendor/modelos'))
     .then(async () => { const c = document.createElement('canvas'); c.width = c.height = 64; c.getContext('2d').fillRect(0, 0, 64, 64); await faceapi.detectAllFaces(c, new faceapi.TinyFaceDetectorOptions({ inputSize: 224 })); return true; });
-  _rostroP = Promise.race([cargar, new Promise((_, mal) => setTimeout(() => mal(new Error('tiempo')), 20000))]).catch(() => { _rostroP = null; return false; });
-  return _rostroP;
+  const p = Promise.race([cargar, new Promise((_, mal) => setTimeout(() => mal(new Error('tiempo')), 20000))]).catch(() => { if (_rostroP === p) _rostroP = null; return false; });
+  _rostroP = p;
+  return p;
 }
 const _lzRostro = document.createElement('canvas');
-// Caras que se ven en un video o imagen: cajas en fracciones (0 a 1) del cuadro completo
+// Caras que se ven en un video o imagen: cajas en fracciones (0 a 1) del cuadro completo.
+// Si el detector no responde en unos segundos, falla (en vez de quedarse esperando para siempre).
 async function mirarRostro(fuente) {
   const w0 = fuente.videoWidth || fuente.naturalWidth || fuente.width, h0 = fuente.videoHeight || fuente.naturalHeight || fuente.height;
   if (!w0 || !h0) return [];
   const k = Math.min(1, 320 / Math.max(w0, h0)), c = _lzRostro; c.width = Math.round(w0 * k); c.height = Math.round(h0 * k);
   c.getContext('2d', { willReadFrequently: true }).drawImage(fuente, 0, 0, c.width, c.height);
-  const ds = await faceapi.detectAllFaces(c, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 }));
-  return ds.map(d => ({ x: d.box.x / c.width, y: d.box.y / c.height, w: d.box.width / c.width, h: d.box.height / c.height }));
+  let t; const colgado = new Promise((_, mal) => { t = setTimeout(() => mal(new Error('detector sin respuesta')), 6000); });
+  try {
+    const ds = await Promise.race([faceapi.detectAllFaces(c, new faceapi.TinyFaceDetectorOptions({ inputSize: 224, scoreThreshold: 0.5 })), colgado]);
+    return ds.map(d => ({ x: d.box.x / c.width, y: d.box.y / c.height, w: d.box.width / c.width, h: d.box.height / c.height }));
+  } finally { clearTimeout(t); }
 }
 // ¿Hay una sola cara, cerca y centrada? vis = parte del cuadro que se ve en pantalla; suelto = foto ya tomada (sin exigir centrado)
 function evaluarRostro(cajas, vis = { x: 0, y: 0, w: 1, h: 1 }, suelto = false) {
@@ -2952,49 +2971,69 @@ function evaluarRostro(cajas, vis = { x: 0, y: 0, w: 1, h: 1 }, suelto = false) 
 const TXT_ROSTRO = { nada: 'Pon tu cara dentro del óvalo', varias: 'Solo debe aparecer una persona', lejos: 'Acércate un poco más', centro: 'Centra tu cara en el óvalo' };
 // Abre la cámara frontal y devuelve la selfie (Blob JPEG) o null si se cancela.
 // En la selfie solo deja tomar la foto cuando se ve una cara (blob.rostro = true); si el detector no funciona, blob.rostro = false.
+// Si se cancela, tomarSelfie.ultimo dice en qué paso se quedó (se guarda en la bitácora de intentos).
 function tomarSelfie(op = {}) {
   const trasera = op.trasera, titulo = op.titulo || 'Selfie', conRostro = !trasera;
+  tomarSelfie.ultimo = null;
   return new Promise(resolve => {
-    let stream = null, listo = false, foto = null, turno = 0;
+    let stream = null, listo = false, foto = null, turno = 0, etapa = 'camara';
     const parar = () => { turno++; stream?.getTracks().forEach(t => t.stop()); stream = null; };
     const h = hoja(titulo, `<div class="selfie ${trasera ? 'trasera' : ''}"><video playsinline autoplay muted></video><img alt="${esc(titulo)}" class="hidden">${conRostro ? '<div class="selfie-ovalo"></div>' : ''}<div class="selfie-msg small muted">Abriendo la cámara…</div></div>
       <div class="pie"><button type="button" class="btn borde hidden" data-otra>Repetir</button><button type="button" class="btn pri" data-tomar disabled>${ICON.camara}Tomar foto</button><button type="button" class="btn pri hidden" data-usar>Usar esta foto</button></div>`,
-      { alCerrar: () => { parar(); if (!listo) resolve(null); } });
+      { alCerrar: () => { document.removeEventListener('visibilitychange', alVolver); if (!listo) tomarSelfie.ultimo = `${etapa}: ${msg.textContent}`.slice(0, 200); parar(); if (!listo) resolve(null); } });
     const caja = $('.selfie', h.el), vid = $('video', h.el), img = $('img', h.el), msg = $('.selfie-msg', h.el);
     const bTomar = $('[data-tomar]', h.el), bUsar = $('[data-usar]', h.el), bOtra = $('[data-otra]', h.el);
-    const mostrar = blob => { foto = blob; img.src = URL.createObjectURL(blob); img.classList.toggle('hidden', false); vid.classList.toggle('hidden', true); caja.classList.remove('ok'); caja.classList.add('lista'); bTomar.classList.toggle('hidden', true); bUsar.classList.toggle('hidden', false); bOtra.classList.toggle('hidden', false); msg.textContent = ''; };
+    const esperar = (ms, txt) => new Promise((_, mal) => setTimeout(() => mal(new Error(txt)), ms));
+    const mostrar = blob => { foto = blob; etapa = 'foto_lista'; img.src = URL.createObjectURL(blob); img.classList.toggle('hidden', false); vid.classList.toggle('hidden', true); caja.classList.remove('ok'); caja.classList.add('lista'); bTomar.classList.toggle('hidden', true); bUsar.classList.toggle('hidden', false); bOtra.classList.toggle('hidden', false); msg.textContent = ''; };
+    // vuelve a abrir la cámara desde cero (botón Reintentar, Repetir o al volver a la app)
+    const reabrir = () => { bTomar.innerHTML = `${ICON.camara}Tomar foto`; bTomar.disabled = true; caja.classList.remove('lista', 'ok'); vid.classList.toggle('hidden', false); msg.textContent = 'Abriendo la cámara…'; abrir(); };
     // Solo se acepta la cámara en vivo dentro de la app (sin la cámara aparte del teléfono ni la galería).
     const sinCamara = er => {
+      parar(); etapa = `sin_camara ${er?.name || ''} ${er?.message || ''}`.trim();
       const permiso = er && /NotAllowed|Permission|Security/i.test(`${er.name || ''} ${er.message || ''}`);
       msg.innerHTML = permiso
         ? 'Mi Planilla no tiene permiso para usar la cámara. En el navegador toca el candado o los tres puntos → <b>Permisos del sitio</b> → <b>Cámara: Permitir</b>, y luego toca “Reintentar”.'
         : 'No se pudo abrir la cámara. Cierra otras apps que la estén usando y toca “Reintentar”.';
       vid.classList.toggle('hidden', true); caja.classList.remove('ok'); caja.classList.add('lista');
       bTomar.disabled = false; bTomar.textContent = 'Reintentar';
-      bTomar.onclick = () => { bTomar.innerHTML = `${ICON.camara}Tomar foto`; bTomar.disabled = true; caja.classList.remove('lista'); vid.classList.toggle('hidden', false); msg.textContent = 'Abriendo la cámara…'; abrir(); };
+      bTomar.onclick = reabrir;
     };
-    const capturar = async rostro => { const b = await reducirImagen(vid, 720, !trasera); b.vivo = true; b.rostro = rostro; parar(); mostrar(b); };
+    const capturar = async rostro => { if (!vid.videoWidth) return; const b = await reducirImagen(vid, 720, !trasera); if (!b) return; b.vivo = true; b.rostro = rostro; parar(); mostrar(b); };
     // parte del video que se ve en pantalla (el video se recorta para llenar el recuadro)
     const visible = () => { const fa = vid.videoWidth / vid.videoHeight, ea = vid.clientWidth / vid.clientHeight || 0.75; return fa > ea ? { x: (1 - ea / fa) / 2, y: 0, w: ea / fa, h: 1 } : { x: 0, y: (1 - fa / ea) / 2, w: 1, h: fa / ea }; };
     const abrir = async () => {
+      parar(); const mio = turno; etapa = 'camara'; // suelta cualquier cámara anterior antes de pedirla otra vez
       if (!navigator.mediaDevices?.getUserMedia) return sinCamara();
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: trasera ? 'environment' : 'user', width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
-        if (!document.body.contains(h.el)) return parar();
-        vid.srcObject = stream; await vid.play().catch(() => { });
-      } catch (er) { return sinCamara(er); }
-      if (!conRostro) { msg.textContent = 'Enfoca el odómetro para que se lean los números y toca “Tomar foto”'; bTomar.disabled = false; bTomar.onclick = () => capturar(false); return; }
-      const mio = turno, sigue = () => mio === turno && stream;
-      const sinDetector = () => { caja.classList.remove('ok'); msg.textContent = 'Este teléfono no pudo activar el detector de rostro. Puedes tomar la foto, pero el marcaje quedará por revisar.'; bTomar.disabled = false; bTomar.onclick = () => capturar(false); };
-      msg.textContent = 'Preparando el detector de rostro…';
+        const pedido = navigator.mediaDevices.getUserMedia({ video: { facingMode: trasera ? 'environment' : 'user', width: { ideal: 1280 }, height: { ideal: 960 } }, audio: false });
+        let s;
+        try { s = await Promise.race([pedido, esperar(12000, 'La cámara no respondió')]); }
+        catch (er) { pedido.then(x => x.getTracks().forEach(t => t.stop())).catch(() => { }); throw er; } // si llega tarde, se suelta
+        if (mio !== turno || !document.body.contains(h.el)) { s.getTracks().forEach(t => t.stop()); return; }
+        stream = s;
+        const pista = s.getVideoTracks()[0]; if (pista) pista.onended = () => { if (mio === turno && !foto) sinCamara(new Error('La cámara se cerró')); };
+        vid.srcObject = s; await Promise.race([vid.play(), esperar(5000, 'play')]).catch(() => { });
+        // espera a que llegue imagen de la cámara; si no llega, se ofrece Reintentar en vez de quedarse en negro
+        for (let i = 0; i < 40 && !(vid.videoWidth && vid.readyState >= 2); i++) { await new Promise(r => setTimeout(r, 150)); if (mio !== turno) return; }
+        if (!vid.videoWidth) throw new Error('La cámara no envía imagen');
+      } catch (er) { if (mio === turno) sinCamara(er); return; }
+      if (!conRostro) { etapa = 'odometro'; msg.textContent = 'Enfoca el odómetro para que se lean los números y toca “Tomar foto”'; bTomar.disabled = false; bTomar.onclick = () => capturar(false); return; }
+      const sigue = () => mio === turno && stream;
+      const sinDetector = () => { etapa = 'sin_detector'; caja.classList.remove('ok'); msg.textContent = 'Este teléfono no pudo activar el detector de rostro. Puedes tomar la foto, pero el marcaje quedará por revisar.'; bTomar.disabled = false; bTomar.onclick = () => capturar(false); };
+      etapa = 'detector'; msg.textContent = 'Preparando el detector de rostro…';
       const hay = await cargarRostro();
       if (!sigue()) return;
       if (!hay) return sinDetector();
-      let seguidas = 0;
-      bTomar.onclick = () => capturar(true);
+      let seguidas = 0, reinicios = 0;
+      etapa = 'buscando_rostro'; bTomar.onclick = () => capturar(true);
       const ciclo = async () => {
         if (!sigue()) return;
-        let e; try { e = evaluarRostro(await mirarRostro(vid), visible()); } catch (_) { if (sigue()) sinDetector(); return; }
+        let e; try { e = evaluarRostro(await mirarRostro(vid), visible()); } catch (_) {
+          if (!sigue()) return;
+          // el detector se colgó o falló: se reinicia una vez sin cerrar la app; si vuelve a fallar, deja tomar la foto con alerta
+          if (reinicios++ < 1) { etapa = 'reinicio_detector'; caja.classList.remove('ok'); bTomar.disabled = true; msg.textContent = 'Reiniciando el detector de rostro…'; reiniciarRostro(); const ok = await cargarRostro(); if (!sigue()) return; if (ok) { etapa = 'buscando_rostro'; return ciclo(); } }
+          return sinDetector();
+        }
         if (!sigue()) return;
         seguidas = e.ok ? seguidas + 1 : 0; const ok = seguidas >= 2; // dos lecturas seguidas para evitar falsos positivos
         caja.classList.toggle('ok', ok); bTomar.disabled = !ok;
@@ -3003,7 +3042,14 @@ function tomarSelfie(op = {}) {
       };
       ciclo();
     };
-    bOtra.onclick = () => { foto = null; img.classList.toggle('hidden', true); vid.classList.toggle('hidden', false); caja.classList.remove('lista'); bTomar.classList.toggle('hidden', false); bUsar.classList.toggle('hidden', true); bOtra.classList.toggle('hidden', true); bTomar.disabled = true; msg.textContent = 'Abriendo la cámara…'; abrir(); };
+    // Si la persona sale de la app con la cámara abierta, se suelta la cámara; al volver, se abre de nuevo sola
+    const alVolver = () => {
+      if (!document.body.contains(h.el)) return document.removeEventListener('visibilitychange', alVolver);
+      if (foto) return;
+      if (document.visibilityState === 'hidden') parar(); else reabrir();
+    };
+    document.addEventListener('visibilitychange', alVolver);
+    bOtra.onclick = () => { foto = null; img.classList.toggle('hidden', true); bTomar.classList.toggle('hidden', false); bUsar.classList.toggle('hidden', true); bOtra.classList.toggle('hidden', true); reabrir(); };
     bUsar.onclick = () => { listo = true; h.cerrar(); resolve(foto); };
     abrir();
   });
@@ -3110,7 +3156,7 @@ async function vMarcar() {
       if (!foto) {
         est.textContent = 'Abriendo la cámara…';
         foto = await tomarSelfie();
-        if (!foto) { intentoFin(intento, 'cancelado', paso); b.disabled = false; est.textContent = 'Marcaje cancelado: se necesita la selfie.'; return; }
+        if (!foto) { intentoFin(intento, 'cancelado', paso, tomarSelfie.ultimo); b.disabled = false; est.textContent = 'Marcaje cancelado: se necesita la selfie.'; return; }
         selfieLista = { foto, t: Date.now() };
       }
       paso = 'ubicacion'; esperaMk('Buscando tu ubicación…'); est.textContent = 'Buscando tu ubicación…';
@@ -5201,7 +5247,7 @@ function htmlLiquidacion(e, r, impresion = false) {
 
 /* ===================== arranque ===================== */
 // Versión de esta copia de la app. Debe coincidir con version.json; al publicar una nueva se suben las dos.
-const APP_VERSION = '84';
+const APP_VERSION = '85';
 /* Actualización automática: la app revisa version.json (archivo pequeño) al abrir, al volver a la app y cada 15 minutos.
    Si hay una versión nueva: si la persona no está escribiendo ni tiene una ventana abierta, recarga sola;
    si está en medio de algo, muestra un aviso con el botón "Actualizar". */
