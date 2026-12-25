@@ -3256,7 +3256,11 @@ async function vMarcar() {
       let rutaGiro = null;
       if (foto.giro) { const rg = ruta.replace(/\.jpg$/, '-giro.jpg'); try { const ug = await conLimite(sb.storage.from('pl-marcajes').upload(rg, foto.giro, { contentType: 'image/jpeg', upsert: false }), 30000, LENTA); if (!ug.error) rutaGiro = rg; } catch (_) { } }
       paso = 'guardar';
-      const r = await conLimite(q(sb.rpc('pl_marcar', { p_tipo: x.tipo, p_lat: g.lat, p_lng: g.lng, p_precision: g.prec, p_foto: ruta, p_nota: x.nota || null, p_dispositivo: navigator.userAgent.slice(0, 200), p_disp_id: idDispositivo(), p_foto_vivo: foto.vivo !== false, p_rostro: foto.rostro === true, p_vida: foto.vida === true ? true : foto.vida === false ? false : null, p_foto_giro: rutaGiro })), 30000, LENTA);
+      const base = { p_tipo: x.tipo, p_lat: g.lat, p_lng: g.lng, p_precision: g.prec, p_foto: ruta, p_nota: x.nota || null, p_dispositivo: navigator.userAgent.slice(0, 200), p_disp_id: idDispositivo(), p_foto_vivo: foto.vivo !== false, p_rostro: foto.rostro === true };
+      const marcar = extra => conLimite(q(sb.rpc('pl_marcar', { ...base, ...extra })), 30000, LENTA);
+      let r;
+      try { r = await marcar({ p_vida: foto.vida === true ? true : foto.vida === false ? false : null, p_foto_giro: rutaGiro }); }
+      catch (er) { if (er?.code === 'PGRST202' || /Could not find the function/i.test(er?.message || '')) r = await marcar({}); else throw er; } // servidor todavía sin la prueba de vida: se marca igual
       intentoFin(intento, 'guardado', paso, null, r.id);
       selfieLista = null; gpsParar();
       const al = r.alertas || [];
