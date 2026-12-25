@@ -90,6 +90,8 @@ begin
   return to_jsonb(r);
 end $function$;
 
+grant create on schema public to pl_definer;  -- requisito para cambiar el dueño; se quita abajo
 alter function public.pl_marcar(text, double precision, double precision, double precision, text, text, text, text, boolean, boolean, boolean, text) owner to pl_definer;
+revoke create on schema public from pl_definer;
 revoke all on function public.pl_marcar(text, double precision, double precision, double precision, text, text, text, text, boolean, boolean, boolean, text) from public, anon;
 grant execute on function public.pl_marcar(text, double precision, double precision, double precision, text, text, text, text, boolean, boolean, boolean, text) to authenticated, service_role;
