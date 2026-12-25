@@ -269,6 +269,27 @@ body.bloqueada #app{visibility:hidden}
 .accion svg{width:24px;height:24px;color:var(--azul)}
 .accion:hover{border-color:#B9CDEE}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
+main.ancho{max-width:none}
+.ii{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1.5px solid currentColor;color:var(--azul2);font:700 11px/1 system-ui;font-style:italic;cursor:help;vertical-align:middle;margin-left:5px;position:relative;background:none;padding:0}
+.ii-pop{position:absolute;z-index:70;background:var(--tinta);color:#fff;font:400 13px/1.45 system-ui;font-style:normal;padding:10px 12px;border-radius:10px;box-shadow:var(--sombra);width:max-content;max-width:min(320px,80vw);text-align:left;left:50%;top:calc(100% + 8px);transform:translateX(-50%);display:none;white-space:normal}
+.ii-pop b{color:#fff}.ii:hover .ii-pop,.ii.abierto .ii-pop{display:block}
+.fchips{display:flex;align-items:center;gap:6px;min-width:0}
+.fchips-in{display:flex;gap:6px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;flex:1;min-width:0;padding:2px}.fchips-in::-webkit-scrollbar{display:none}
+.fchips-fl{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--linea);background:#fff;color:var(--azul2);display:grid;place-items:center;cursor:pointer;font-size:18px;line-height:1}.fchips-fl:disabled{opacity:.3;cursor:default}
+@media (hover:none),(max-width:700px){.fchips-fl{display:none}}
+.fchips.cabe .fchips-fl{display:none}
+.achip{text-decoration:none;flex:none;border:1px solid var(--linea);background:#fff;border-radius:999px;padding:7px 14px;font:600 13.5px system-ui;color:var(--tinta);cursor:pointer;white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
+.achip .n{background:var(--suave);color:var(--azul2);border-radius:999px;padding:0 7px;font-size:12px}
+.achip.on{background:var(--azul);border-color:var(--azul);color:#fff}.achip.on .n{background:rgba(255,255,255,.2);color:#fff}
+.fp-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;margin-top:14px}
+@media (max-width:1000px){.fp-grid{grid-template-columns:minmax(0,1fr)}}
+.fuente{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;background:#E8F0FF;color:#1D4ED8;white-space:nowrap}
+.fuente.man{background:#F1F3F7;color:#5B6478}
+.vc-orig{font-size:11.5px;color:#1D4ED8;margin-top:3px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}.vc-orig.edit{color:#8A6A00}
+.vc-orig button{border:0;background:none;color:inherit;text-decoration:underline;cursor:pointer;padding:0;font:inherit}
+.fp-emp{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--linea)}.fp-emp:first-child{border-top:0}
+.fp-emp .grow{min-width:0;flex:1}.fp-emp a{color:inherit;text-decoration:none}
+.fp-t td{vertical-align:middle}
 .baja-aviso{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-color:#F5B5B5;background:#FDECEC;margin-bottom:14px}
 .dec-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .dec-card{border:1px solid var(--linea);border-radius:12px;padding:14px;background:#fff}
@@ -525,6 +546,7 @@ button.lnk{background:none;border:0;padding:0;color:var(--azul2);font-weight:600
 .segm{display:inline-flex;background:#fff;border:1px solid var(--linea);border-radius:999px;padding:3px;gap:2px}
 .segm button{border:0;background:none;border-radius:999px;padding:6px 14px;font-weight:600;color:var(--gris);cursor:pointer;font-size:13px}
 .segm button.on{background:var(--tinta);color:#fff}
+.segm a{border-radius:999px;padding:6px 14px;font-weight:600;color:var(--gris);font-size:13px;text-decoration:none}.segm a.on{background:var(--tinta);color:#fff}
 .he-lista{display:grid;gap:2px;max-height:46vh;overflow:auto;border:1px solid var(--linea);border-radius:12px;padding:4px;background:#fff}
 .he-it{padding:8px;border-radius:8px;cursor:pointer;font-size:14px}
 .he-it:hover{background:#F5F6FA}
@@ -1434,7 +1456,7 @@ window.misNotificaciones = misNotificaciones;
 function navItems() {
   const it = [];
   const A = 'Administración', M = 'Mi cuenta';
-  if (S.admin) it.push(['#/planillas', 'Planillas', ICON.planilla, A], ['#/solicitudes', 'Solicitudes', ICON.bandeja, A], ['#/empleados', 'Empleados', ICON.gente, A],
+  if (S.admin) it.push(['#/planillas', 'Planillas', ICON.planilla, A], ['#/solicitudes', 'Solicitudes', ICON.bandeja, A], ['#/empleados', 'Empleados', ICON.gente, A], ['#/formas-pago', 'Forma de pago', ICON.ajustes, A],
     ['#/prestamos', 'Préstamos', ICON.prestamo, A], ['#/adelantos', 'Adelantos', ICON.adelanto, A], ['#/combustible', 'Combustible', ICON.moto, A], ['#/depreciacion', 'Depreciación', ICON.dep, A], ['#/pagos-aparte', 'Pagos aparte', ICON.adelanto, A], ['#/historial', 'Historial', ICON.reloj, A], ['#/dispositivos', 'Dispositivos', ICON.disp, A], ['#/ajustes', 'Ajustes', ICON.ajustes, A]);
   const marcaje = marcajeActivo();
   if (S.admin) it.splice(1, 0, ...(marcaje ? [['#/marcajes', 'Marcajes', ICON.marca, A]] : []), ['#/horarios', 'Horarios', ICON.reloj, A]);
@@ -1530,6 +1552,7 @@ async function ruta() {
       if (p[0] === 'planillas') return vPlanillas();
       if (p[0] === 'planilla') return vPeriodo(p[1], p[2] || 'resumen');
       if (p[0] === 'empleados') return vEmpleados();
+      if (p[0] === 'formas-pago') return vFormasPago(p[1] ? decodeURIComponent(p[1]) : '', p[2] || 'comisiones');
       if (p[0] === 'decimos') return vDecimos();
       if (p[0] === 'tiempo') return vTiempoEmpleados();
       if (p[0] === 'empleado') return vEmpleado(p[1]);
@@ -2407,7 +2430,7 @@ function editarEmpleado(e) {
   const h = hoja(e.id ? 'Editar empleado' : 'Agregar empleado', `<form>
     <label class="f">Nombre completo<input class="inp" name="nombre" value="${esc(e.nombre)}" required></label>
     <div class="row2"><label class="f">Identidad<input class="inp" name="identidad" value="${esc(e.identidad || '')}" inputmode="numeric"></label><label class="f">Teléfono (WhatsApp)<input class="inp" name="telefono" value="${esc(e.telefono || '')}" inputmode="tel"></label></div>
-    <div class="row2"><label class="f">Cargo<input class="inp" name="cargo" value="${esc(e.cargo || '')}"></label><label class="f">Área<input class="inp" name="area" value="${esc(e.area || '')}"></label></div>
+    <div class="row2"><label class="f">Cargo<input class="inp" name="cargo" value="${esc(e.cargo || '')}"></label><label class="f">Área<input class="inp" name="area" list="dl-areas-emp" value="${esc(e.area || '')}"></label><datalist id="dl-areas-emp">${[...new Set(S.areas || [])].map(a => `<option value="${esc(a)}">`).join('')}</datalist></div>
     <div class="row2"><label class="f">Salario mensual (L)<input class="inp" type="number" step="0.01" min="0" name="salario_mensual" value="${e.salario_mensual}"></label><label class="f">Seguro médico por quincena (L)<input class="inp" type="number" step="0.01" min="0" name="seguro_medico" value="${e.seguro_medico}"></label></div>
     <div class="row2"><label class="f">Fecha de ingreso<input class="inp" type="date" name="fecha_ingreso" value="${e.fecha_ingreso || ''}"></label>
       <label class="f">Vínculo<select class="inp" name="tipo_vinculo"><option value="empleado" ${e.tipo_vinculo !== 'colaborador' ? 'selected' : ''}>Empleado directo</option><option value="colaborador" ${e.tipo_vinculo === 'colaborador' ? 'selected' : ''}>Colaborador externo (solo bonificación)</option></select></label></div>
@@ -2453,8 +2476,6 @@ async function vEmpleado(id) {
     q(sb.from('pl_adelantos').select('*, pl_periodos(nombre)').eq('empleado_id', id).order('fecha', { ascending: false }).limit(20))]);
   const [vac, vmov, perms, banco, hxs, plants] = await Promise.all([q(sb.rpc('pl_vacaciones_resumen', { p_emp: id })), q(sb.from('pl_vacaciones').select('*').eq('empleado_id', id).order('solicitado_en', { ascending: false }).limit(20)), q(sb.from('pl_permisos').select('*').eq('empleado_id', id).order('desde', { ascending: false }).limit(15)), q(sb.rpc('pl_banco_horas', { p_emp: id })), q(sb.from('pl_horas_extra').select('*').eq('empleado_id', id).order('fecha', { ascending: false }).limit(15)), q(sb.from('pl_plantillas').select('*').order('aplica').order('orden'))]);
   const ajustesE = await cargarAjustes(id), nombresAj = await nombresUsuarios(ajustesE.map(a => a.creado_por));
-  const misPl = plantillasDe(e, 'comisiones', plants).concat(plantillasDe(e, 'salario', plants));
-  const inactivas = plants.filter(p => p.empleado_id === id && !p.activo);
   const m = shell(`<div class="miga"><a href="#/empleados">Empleados</a></div>
     <div class="top"><div><h1>${esc(e.nombre)}</h1><div class="muted small">${e.tipo_vinculo === 'colaborador' ? '<span class="chip gris">Colaborador externo</span> · ' : ''}${esc(e.cargo || 'Sin cargo')} · ingreso ${fc(e.fecha_ingreso)}${e.activo ? '' : e.fecha_baja ? ` · <span class="chip red">baja ${fc(e.fecha_baja)}</span>` : ' · <span class="chip gris">inactivo</span>'}</div></div><div class="acc"><button class="btn borde ${e.tipo_vinculo === 'colaborador' ? 'hidden' : ''}" id="cons">${ICON.doc}Constancia</button><a class="btn borde ${e.tipo_vinculo === 'colaborador' ? 'hidden' : ''}" href="#/liquidacion/${id}">Liquidación</a><button class="btn borde" id="edit">Editar datos</button>${e.activo && !e.fecha_baja ? '<button class="btn rojo" id="baja">Dar de baja</button>' : ''}</div></div>
     ${e.fecha_baja ? `<div class="panel baja-aviso"><div><b>Dado de baja el ${fl(e.fecha_baja)}</b> · ${esc(BAJA_MOTIVOS[e.motivo_baja] || e.motivo_baja || '')}${e.nota_baja ? `<div class="small muted">${esc(e.nota_baja)}</div>` : ''}<div class="tiny muted">Último día laborado. No aparece en planillas que empiezan después de esa fecha.</div></div><div style="display:flex;gap:6px;flex-wrap:wrap"><a class="btn sm pri" href="#/liquidacion/${id}">Calcular liquidación</a><button class="btn sm borde" id="reinc">Reincorporar</button></div></div>` : ''}
@@ -2476,9 +2497,7 @@ async function vEmpleado(id) {
         : `<p class="small muted" style="margin:0 0 12px">Crea un usuario para que el empleado consulte sus pagos desde su teléfono.</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm pri" id="crear">Crear usuario</button><button class="btn sm" id="vinc">Vincular cuenta existente</button></div>`}</div>
     </div>
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:22px 0 10px"><h2>Plantillas de cálculo</h2><button class="btn sm pri" id="nplant">${ICON.mas}Agregar cálculo</button></div>
-    <p class="small muted" style="margin:-4px 0 10px">Al capturar la planilla solo se escriben las cantidades; el monto se calcula con estas reglas.</p>
-    ${tablaPlantillas([...misPl, ...inactivas])}
+    <div id="fpemp" style="margin-top:22px">${htmlFormaPagoEmp(e, plants, [])}</div>
     ${e.tipo_vinculo === 'colaborador' ? `<div class="panel" style="margin-top:14px"><b>Colaborador externo</b><div class="small muted">No es empleado directo: solo se le paga la bonificación en la planilla de comisiones. No acumula vacaciones, horas extra, feriados, décimos ni prestaciones, y no aparece en asistencia, marcaje ni en los saldos.</div></div>` : ''}
     <div class="${e.tipo_vinculo === 'colaborador' ? 'hidden' : ''}">
     ${htmlDecimos(e)}
@@ -2508,8 +2527,8 @@ async function vEmpleado(id) {
   };
   $('#vini', m).onclick = () => vacSaldoInicial(e, () => rec());
   $('#vaj', m).onclick = () => vacAjuste(id, () => rec());
-  $('#nplant', m).onclick = () => editarPlantilla(null, { empleado_id: id }, rec);
-  $$('[data-pl]', m).forEach(tr => tr.onclick = () => { const p = plants.find(x => x.id === tr.dataset.pl); if (!p.empleado_id) return toast('Es un cálculo del área; se edita en Ajustes'); editarPlantilla(p, {}, rec); });
+  enlazarFormaPagoEmp($('#fpemp', m), e, plants, () => vEmpleado(id));
+  vcPerfiles().then(pf => { if (pf.length && e.vc_perfil_id) { const b = $('#fpemp [data-vcnom]', m); const x = pf.find(y => y.id === e.vc_perfil_id); if (b && x) b.textContent = x.nombre; } });
   $('#hajus', m).onclick = () => ajustarHoras({ empleados: [{ id: e.id, nombre: e.nombre }], empId: e.id, despues: () => vEmpleado(id) });
   $('#hpag', m).onclick = () => pagarHorasRegistradas({ empleados: [{ id: e.id, nombre: e.nombre }], empId: e.id, valorHora: () => +e.salario_mensual / 240, despues: () => vEmpleado(id) });
   $('#hapa', m).onclick = () => nuevoPagoAparte({ empId: e.id });
@@ -2738,8 +2757,7 @@ async function vAjustes() {
     <div class="panel" style="margin-top:14px"><h3 style="margin-bottom:4px">Accesos</h3>
       <p class="small muted" style="margin:0 0 10px">Pueden ver y editar todo: planillas, empleados, préstamos, adelantos y comprobantes de todos. El administrador principal del sistema siempre tiene este acceso. El <b>supervisor de asistencia</b> marca la asistencia de todos (faltas, llegadas tarde, horas extra), ve los marcajes y administra vacaciones, permisos y horas extra (no las suyas); no ve salarios, comprobantes ni préstamos. Solo aparecen empleados que ya tienen usuario.</p>
       ${conCuenta.length ? `<table class="t accesos-t"><tbody>${conCuenta.map(e => `<tr><td><b>${esc(e.nombre)}</b><div class="tiny muted">${esc(e.usuario || '')}</div></td><td class="r">${e.user_id === S.user.id ? `<span class="chip ok">Tú</span>${aut.has(e.user_id) ? ' <span class="chip warn">Autoriza</span>' : ''}` : `<div style="display:flex;gap:14px;justify-content:flex-end;flex-wrap:wrap"><label class="chk"><input type="checkbox" data-adm="${e.user_id}" ${esAdm.has(e.user_id) ? 'checked' : ''}>Administrador</label><label class="chk"><input type="checkbox" data-aut="${e.user_id}" ${aut.has(e.user_id) ? 'checked' : ''} ${esAdm.has(e.user_id) ? '' : 'disabled'}>Autoriza adelantos especiales</label><label class="chk"><input type="checkbox" data-sup="${e.user_id}" ${sup.has(e.user_id) ? 'checked' : ''} ${esAdm.has(e.user_id) ? 'disabled title="Los administradores ya manejan la asistencia"' : ''}>Supervisor de asistencia</label></div>`}</td></tr>`).join('')}</tbody></table>` : '<p class="small muted">Ningún empleado tiene usuario todavía.</p>'}</div>
-    <div class="panel" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px"><h3>Plantillas de cálculo por área o cargo</h3><button class="btn sm pri" id="nparea">${ICON.mas}Agregar</button></div>
-      <p class="small muted" style="margin:0 0 10px">Se aplican a todos los empleados de esa área o cargo, salvo que el empleado tenga su propio cálculo del mismo concepto.</p>${tablaPlantillas(plArea)}</div>
+    <div class="panel" style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><div><h3 style="margin-bottom:2px">Forma de pago por área</h3><div class="small muted">Qué se evalúa en cada área para comisiones y salario.</div></div><a class="btn sm pri" href="#/formas-pago">Abrir</a></div>
     <div class="panel" style="margin-top:14px"><h3 style="margin-bottom:4px">Funciones para empleados</h3><p class="small muted" style="margin:0 0 4px">Se aplican de inmediato a todos los empleados.</p>
       ${Object.entries(SW).map(([k, [t, d]]) => `<div class="interr"><div><div class="t">${t}</div><div class="small muted">${d}</div></div><label class="sw" title="${t}"><input type="checkbox" data-sw="${k}" ${valSw(k) ? 'checked' : ''} aria-label="${t}"><i></i></label></div>`).join('')}</div>
     <div class="panel" style="margin-top:14px"><h3 style="margin-bottom:4px">Reglas y datos de la empresa</h3><p class="small muted" style="margin:0 0 10px">Adelantos automáticos, pago de combustible y datos que salen en las constancias.</p>
@@ -2759,8 +2777,6 @@ async function vAjustes() {
   $('#nuevo', m).onclick = () => edit(null);
   gestionarZonas($('#pzonas', m)).catch(er => { $('#pzonas', m).innerHTML = `<div class="small muted">${esc(errMsg(er))}</div>`; });
   gestionarFeriados($('#pferiados', m)).catch(er => { $('#pferiados', m).innerHTML = `<div class="small muted">${esc(errMsg(er))}</div>`; });
-  $('#nparea', m).onclick = () => editarPlantilla(null, { area: '' }, vAjustes);
-  $$('[data-pl]', m).forEach(tr => tr.onclick = () => editarPlantilla(plArea.find(x => x.id === tr.dataset.pl), {}, vAjustes));
   $$('tr[data-c]', m).forEach(tr => tr.onclick = () => edit(cs.find(c => c.id === tr.dataset.c)));
   $$('[data-adm]', m).forEach(ch => ch.onchange = async () => {
     try {
@@ -4825,42 +4841,183 @@ function resolverHoras(h, aprobar, despues) {
 }
 
 /* ===================== PLANTILLAS DE CÁLCULO ===================== */
-const CALCULOS = { porcentaje: 'Porcentaje de un monto', unitario: 'Cantidad × valor por unidad', fijo: 'Monto fijo que se escribe' };
+const CALCULOS = { porcentaje: 'Porcentaje de un monto', unitario: 'Cantidad × valor por unidad', meta: 'Bono si llega a una meta (%)', fijo: 'Monto fijo' };
+// De dónde sale el dato de cada cálculo. Los de VerifyCredit se traen solos al capturar y siempre se pueden editar.
+const FUENTES = {
+  vc_cobro_intereses: ['Intereses cobrados', 'cobro', 'Intereses cobrados (L)'],
+  vc_cobro_mora: ['Mora cobrada', 'cobro', 'Mora cobrada (L)'],
+  vc_cobro_capital: ['Capital cobrado', 'cobro', 'Capital cobrado (L)'],
+  vc_cobro_logro: ['Logro de la meta (%)', 'cobro', 'Logro (%)'],
+  vc_credito_colocado: ['Colocado por el empleado', 'credito', 'Capital colocado (L)'],
+  vc_credito_colocado_total: ['Colocado por toda la empresa', 'credito', 'Capital colocado total (L)'],
+  vc_credito_desembolsos: ['Desembolsos del empleado', 'credito', 'Desembolsos'],
+  vc_credito_verificaciones: ['Verificaciones hechas', 'credito', 'Verificaciones'] };
+const fuenteTxt = k => FUENTES[k] ? FUENTES[k][0] : '';
+const chipFuente = p => p.fuente ? `<span class="fuente">VerifyCredit · ${esc(fuenteTxt(p.fuente))}</span>` : `<span class="fuente man">${p.calculo === 'fijo' ? 'Monto fijo' : 'Se escribe'}</span>`;
+// Ícono (i): la explicación se ve al pasar el mouse (PC) o al tocar (celular)
+const ii = (html, titulo = 'Más información') => `<button type="button" class="ii" aria-label="${esc(titulo)}">i<span class="ii-pop" role="tooltip">${html}</span></button>`;
+document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('.ii'); $$('.ii.abierto').forEach(x => { if (x !== b) x.classList.remove('abierto'); }); if (b) { e.preventDefault(); e.stopPropagation(); b.classList.toggle('abierto'); } }, true);
+// Fila de chips: en PC con flechas para avanzar y retroceder; en celular se desliza
+const filaChips = html => `<div class="fchips"><button type="button" class="fchips-fl" data-fl="-1" aria-label="Anteriores">‹</button><div class="fchips-in">${html}</div><button type="button" class="fchips-fl" data-fl="1" aria-label="Siguientes">›</button></div>`;
+function enlazarFilaChips(raiz) {
+  $$('.fchips', raiz).forEach(fc => {
+    const box = $('.fchips-in', fc), [a, b] = $$('.fchips-fl', fc);
+    const upd = () => { a.disabled = box.scrollLeft <= 2; b.disabled = box.scrollLeft + box.clientWidth >= box.scrollWidth - 2; fc.classList.toggle('cabe', box.scrollWidth <= box.clientWidth + 2); };
+    a.onclick = () => box.scrollBy({ left: -box.clientWidth * .7 }); b.onclick = () => box.scrollBy({ left: box.clientWidth * .7 });
+    box.addEventListener('scroll', upd, { passive: true }); upd(); setTimeout(upd, 60);
+    const on = $('.achip.on', box); if (on) box.scrollLeft = Math.max(0, on.offsetLeft - box.clientWidth / 2);
+  });
+}
 function reglaPlantilla(p) {
   const f = +p.factor !== 100 ? ` × ${N(p.factor)}%` : '';
-  return p.calculo === 'porcentaje' ? `${N(p.valor)}% del monto${f}` : p.calculo === 'unitario' ? `L ${N(p.valor)} c/u${f}` : 'monto que se escribe';
+  if (p.calculo === 'meta') return `${L(p.valor)} si llega a ${N(p.umbral || 0)}%`;
+  return p.calculo === 'porcentaje' ? `${N(p.valor)}% del monto${f}` : p.calculo === 'unitario' ? `L ${N(p.valor)} c/u${f}` : +p.valor ? `${L(p.valor)} sugerido` : 'monto que se escribe';
 }
 function calcPlantilla(p, cantidad) {
   const c = +cantidad || 0; const f = (+p.factor || 100) / 100;
+  if (p.calculo === 'meta') { const ok = c >= (+p.umbral || 0); return { monto: ok ? Math.round(+p.valor || 0) : 0, detalle: `Logro ${N(c)}% · meta ${N(p.umbral || 0)}%${ok ? '' : ' (no alcanzada)'}` }; }
   if (p.calculo === 'porcentaje') return { monto: Math.round(c * (+p.valor) / 100 * f), detalle: `L ${N(c)} × ${N(p.valor)}%${+p.factor !== 100 ? ` × ${N(p.factor)}%` : ''}` };
   if (p.calculo === 'unitario') return { monto: Math.round(c * (+p.valor) * f), detalle: `${N(c)} × L ${N(p.valor)}${+p.factor !== 100 ? ` × ${N(p.factor)}%` : ''}` };
   return { monto: Math.round(c), detalle: null };
 }
 const areaDe = e => String(e.area || e.cargo || '').trim().toLowerCase();
+// Cálculos que aplican a un empleado: los propios + los de su área. Un propio del mismo concepto reemplaza al del área;
+// un propio marcado "No aplica" (excluye) lo quita solo a ese empleado.
+const mismoCon = (a, b) => a.tipo === b.tipo && a.concepto.trim().toLowerCase() === b.concepto.trim().toLowerCase();
 function plantillasDe(e, aplica, todas) {
-  const propias = todas.filter(p => p.activo && p.aplica === aplica && p.empleado_id === e.id);
-  const deArea = todas.filter(p => p.activo && p.aplica === aplica && !p.empleado_id && p.area && p.area.trim().toLowerCase() === areaDe(e) && !propias.some(x => x.concepto === p.concepto && x.tipo === p.tipo));
+  const propiasTodas = todas.filter(p => p.activo && p.aplica === aplica && p.empleado_id === e.id);
+  const propias = propiasTodas.filter(p => !p.excluye);
+  const deArea = todas.filter(p => p.activo && p.aplica === aplica && !p.empleado_id && p.area && p.area.trim().toLowerCase() === areaDe(e) && !propiasTodas.some(x => mismoCon(x, p)));
   return [...propias, ...deArea].sort((a, b) => (a.tipo === b.tipo ? 0 : a.tipo === 'ingreso' ? -1 : 1) || a.orden - b.orden);
+}
+/* ===================== FORMA DE PAGO POR ÁREA ===================== */
+// VerifyCredit es de la empresa principal: solo ahí se ofrecen sus datos
+const vcDisponible = () => !!S.susc?.empresa?.principal;
+let VC_PERFILES = null;
+async function vcPerfiles() { if (!vcDisponible()) return []; if (!VC_PERFILES) { try { VC_PERFILES = await q(sb.rpc('pl_vc_perfiles')); } catch (_) { VC_PERFILES = []; } } return VC_PERFILES; }
+const ROL_VC = { gestor: 'Gestor de cobro', asesor: 'Asesor de crédito', verificador: 'Verificador', asistente: 'Asistente', analista: 'Analista', admin: 'Administrador' };
+const nombreArea = e => String(e.area || e.cargo || '').trim();
+async function vFormasPago(area, tipo) {
+  cargando();
+  const [plants, emps, perfs] = await Promise.all([q(sb.from('pl_plantillas').select('*').order('orden')), q(sb.from('pl_empleados').select('id,nombre,area,cargo,activo,recibe_salario,recibe_comisiones,vc_perfil_id,tipo_vinculo').order('nombre')), vcPerfiles()]);
+  const act = emps.filter(e => e.activo);
+  // áreas: las de los empleados activos + las que ya tienen cálculos
+  const mapa = new Map();
+  act.forEach(e => { const a = nombreArea(e); if (a) { const k = a.toLowerCase(); if (!mapa.has(k)) mapa.set(k, a); } });
+  plants.filter(x => !x.empleado_id && x.area).forEach(x => { const k = x.area.trim().toLowerCase(); if (!mapa.has(k)) mapa.set(k, x.area.trim()); });
+  const areas = [...mapa.values()].sort((a, b) => a.localeCompare(b));
+  S.areas = areas;
+  if (!area || !mapa.has(area.toLowerCase())) area = areas[0] || '';
+  const k = area.toLowerCase();
+  const enArea = act.filter(e => areaDe(e) === k);
+  const deArea = plants.filter(x => !x.empleado_id && x.area && x.area.trim().toLowerCase() === k && x.aplica === tipo);
+  const nEmp = a => act.filter(e => areaDe(e) === a.toLowerCase()).length;
+  const perfil = id => perfs.find(x => x.id === id);
+  const usaVC = deArea.some(x => x.fuente && x.activo);
+  const persEmp = e => { const pr = plants.filter(x => x.empleado_id === e.id && x.aplica === tipo && x.activo); return { no: pr.filter(x => x.excluye).length, propios: pr.filter(x => !x.excluye).length }; };
+  const url = (a, t = tipo) => `#/formas-pago/${encodeURIComponent(a)}/${t}`;
+  const m = shell(`<div class="top"><div><h1>Forma de pago por área ${ii('Configura una vez qué se evalúa en cada área. Todos los empleados del área lo heredan solos; en la ficha de cada empleado puedes cambiarle un concepto, quitarle uno (No aplica) o agregarle ingresos y deducciones propios. Al capturar la planilla, los datos de VerifyCredit se llenan solos y siempre se pueden editar.')}</h1></div>
+    <div class="acc"><div class="segm" role="tablist"><a class="${tipo === 'comisiones' ? 'on' : ''}" href="${url(area, 'comisiones')}" role="tab">Comisiones</a><a class="${tipo === 'salario' ? 'on' : ''}" href="${url(area, 'salario')}" role="tab">Salario</a></div>
+    <button class="btn pri" id="narea">${ICON.mas}Agregar concepto</button></div></div>
+    ${areas.length ? filaChips(areas.map(a => `<a class="achip ${a.toLowerCase() === k ? 'on' : ''}" href="${url(a)}">${esc(a)}<span class="n">${nEmp(a)}</span></a>`).join('')) : ''}
+    ${area ? `<div class="fp-grid">
+      <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><h3>Qué se evalúa en ${esc(area)}</h3><span class="small muted">${tipo === 'comisiones' ? 'Planilla de comisiones' : 'Planilla de salario'}</span></div>
+        ${deArea.length ? `<div class="tscroll"><table class="t fp-t"><thead><tr><th>Concepto</th><th>Cálculo</th><th>Dato</th></tr></thead><tbody>${deArea.map(x => `<tr class="click" data-pl="${x.id}" style="${x.activo ? '' : 'opacity:.45'}"><td><span class="chip ${x.tipo === 'ingreso' ? 'ok' : 'red'}" style="padding:0 7px">${x.tipo === 'ingreso' ? '+' : '−'}</span> ${esc(x.concepto)}</td><td class="small">${reglaPlantilla(x)}</td><td>${chipFuente(x)}</td></tr>`).join('')}</tbody></table></div>`
+          : `<div class="vacio"><b>Aún no hay conceptos para ${esc(area)}</b>Agrega lo que se evalúa (por ejemplo intereses cobrados al 1%). Los empleados del área lo heredan solos.</div>`}</div>
+      <div class="panel"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px"><h3>Empleados del área · ${enArea.length}</h3></div>
+        ${enArea.length ? `<div>${enArea.map(e => { const pe = persEmp(e), pf = perfil(e.vc_perfil_id); const recibe = tipo === 'comisiones' ? e.recibe_comisiones : e.recibe_salario;
+          return `<div class="fp-emp"><div class="grow"><a href="#/empleado/${e.id}"><b>${esc(e.nombre)}</b></a><div class="tiny muted">${esc(e.cargo || '')}${recibe ? '' : ` · <span style="color:#8A6A00">no recibe ${tipo === 'comisiones' ? 'comisiones' : 'salario'}</span>`}</div>
+            <div class="chips" style="margin-top:4px">${pe.propios ? `<span class="chip">${pe.propios} propio${pe.propios > 1 ? 's' : ''}</span>` : ''}${pe.no ? `<span class="chip gris">${pe.no} no aplica</span>` : ''}${usaVC ? (pf ? `<span class="fuente">VerifyCredit: ${esc(pf.nombre)}</span>` : '<span class="chip warn">Sin usuario de VerifyCredit</span>') : ''}</div></div>
+            ${usaVC && vcDisponible() ? `<button class="btn sm borde" data-vc="${e.id}">${pf ? 'Cambiar' : 'Enlazar'}</button>` : ''}<a class="btn sm" href="#/empleado/${e.id}">Personalizar</a></div>`; }).join('')}</div>`
+          : '<div class="vacio">Ningún empleado activo tiene esta área.</div>'}</div></div>` : '<div class="vacio" style="margin-top:14px"><b>Aún no hay áreas</b>Escribe el área en la ficha de cada empleado.</div>'}`);
+  m.classList.add('ancho');
+  enlazarFilaChips(m);
+  $('#narea', m).onclick = () => editarPlantilla(null, { area, aplica: tipo }, () => vFormasPago(area, tipo));
+  $$('[data-pl]', m).forEach(tr => tr.onclick = () => editarPlantilla(plants.find(x => x.id === tr.dataset.pl), {}, () => vFormasPago(area, tipo)));
+  $$('[data-vc]', m).forEach(b => b.onclick = () => enlazarVC(emps.find(e => e.id === b.dataset.vc), () => vFormasPago(area, tipo)));
+}
+// Elegir el usuario de VerifyCredit de un empleado (de ahí salen sus datos de cobro y crédito)
+// Forma de pago de un empleado: lo heredado del área (con Personalizar / No aplica) y sus ingresos o deducciones propios
+function filasFormaPago(e, aplica, plants) {
+  const areaPl = plants.filter(x => x.activo && x.aplica === aplica && !x.empleado_id && x.area && x.area.trim().toLowerCase() === areaDe(e));
+  const propias = plants.filter(x => x.aplica === aplica && x.empleado_id === e.id);
+  const rows = [];
+  areaPl.forEach(a => { const pr = propias.find(x => mismoCon(x, a)); rows.push(!pr ? { p: a, est: 'area' } : pr.excluye ? { p: a, est: 'no', pr } : { p: pr, est: 'cambiado', base: a }); });
+  propias.filter(x => !x.excluye && !areaPl.some(a => mismoCon(a, x))).forEach(x => rows.push({ p: x, est: 'propio' }));
+  return rows.sort((a, b) => (a.p.tipo === b.p.tipo ? 0 : a.p.tipo === 'ingreso' ? -1 : 1) || a.p.orden - b.p.orden);
+}
+function htmlFormaPagoEmp(e, plants) {
+  const area = nombreArea(e);
+  const est = { area: '<span class="chip">Del área</span>', cambiado: '<span class="chip warn">Personalizado</span>', propio: '<span class="chip ok">Solo de este empleado</span>', no: '<span class="chip gris">No aplica</span>' };
+  const tabla = aplica => { const rows = filasFormaPago(e, aplica, plants); if (!rows.length) return '';
+    return `<h3 style="margin:14px 0 6px">${aplica === 'comisiones' ? 'Comisiones' : 'Salario (quincena)'}</h3><div class="tscroll"><table class="t fp-t"><tbody>${rows.map(r => `<tr style="${r.est === 'no' || !r.p.activo ? 'opacity:.5' : ''}">
+      <td><span class="chip ${r.p.tipo === 'ingreso' ? 'ok' : 'red'}" style="padding:0 7px">${r.p.tipo === 'ingreso' ? '+' : '−'}</span> ${esc(r.p.concepto)}<div class="tiny muted">${reglaPlantilla(r.p)}</div></td>
+      <td>${chipFuente(r.p)}</td><td>${est[r.est]}</td>
+      <td class="r" style="white-space:nowrap">${r.est === 'area' ? `<button class="btn sm borde" data-fpers="${r.p.id}">Personalizar</button> <button class="btn sm" data-fno="${r.p.id}">No aplica</button>`
+        : r.est === 'no' ? `<button class="btn sm borde" data-fdel="${r.pr.id}">Volver a aplicar</button>`
+        : r.est === 'cambiado' ? `<button class="btn sm borde" data-fed="${r.p.id}">Editar</button> <button class="btn sm" data-fdel="${r.p.id}" title="Quita el cambio y vuelve al cálculo del área">Usar el del área</button>`
+        : `<button class="btn sm borde" data-fed="${r.p.id}">Editar</button>`}</td></tr>`).join('')}</tbody></table></div>`; };
+  const t = tabla('comisiones') + tabla('salario');
+  return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><h2>Forma de pago ${ii('Hereda lo que se evalúa en su área. <b>Personalizar</b> le cambia el cálculo solo a él; <b>No aplica</b> se lo quita; también puedes agregarle ingresos o deducciones propios.')}</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">${area ? `<a class="btn sm" href="#/formas-pago/${encodeURIComponent(area)}/comisiones">Área: ${esc(area)}</a>` : ''}<button class="btn sm pri" id="nplant">${ICON.mas}Agregar ingreso o deducción</button></div></div>
+    ${vcDisponible() ? `<div class="small" style="margin-top:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">Datos de VerifyCredit: ${e.vc_perfil_id ? '<b data-vcnom>enlazado</b>' : '<span class="chip warn">sin enlazar</span>'} <button class="btn sm borde" id="fpvc">${e.vc_perfil_id ? 'Cambiar' : 'Enlazar'}</button></div>` : ''}
+    ${t || `<div class="vacio" style="margin-top:10px">${area ? `El área ${esc(area)} aún no tiene conceptos.` : 'Sin área ni cálculos propios.'}</div>`}`;
+}
+function enlazarFormaPagoEmp(box, e, plants, rec) {
+  const pl = id => plants.find(x => x.id === id);
+  $('#nplant', box).onclick = () => editarPlantilla(null, { empleado_id: e.id }, rec);
+  $('#fpvc', box) && ($('#fpvc', box).onclick = () => enlazarVC(e, rec));
+  $$('[data-fed]', box).forEach(b => b.onclick = () => editarPlantilla(pl(b.dataset.fed), {}, rec));
+  $$('[data-fpers]', box).forEach(b => b.onclick = () => { const a = pl(b.dataset.fpers); const { id, creado_en, empresa_id, ...copia } = a; editarPlantilla({ ...copia, empleado_id: e.id, area: null }, {}, rec); });
+  $$('[data-fno]', box).forEach(b => b.onclick = async () => { const a = pl(b.dataset.fno);
+    try { await q(sb.from('pl_plantillas').insert({ empleado_id: e.id, area: null, aplica: a.aplica, tipo: a.tipo, concepto: a.concepto, calculo: 'fijo', valor: 0, factor: 100, orden: a.orden, activo: true, excluye: true })); toast(`${a.concepto}: no aplica a ${corto(e.nombre)}`); rec(); } catch (er) { toast(errMsg(er), true); } });
+  $$('[data-fdel]', box).forEach(b => b.onclick = async () => { try { await q(sb.from('pl_plantillas').delete().eq('id', b.dataset.fdel)); toast('Listo'); rec(); } catch (er) { toast(errMsg(er), true); } });
+}
+async function enlazarVC(e, despues) {
+  const perfs = await vcPerfiles();
+  const h = hoja('Usuario en VerifyCredit', `<form><p class="small muted" style="margin:0 0 10px">${esc(e.nombre)} · de este usuario salen sus intereses cobrados, colocación y demás datos.</p>
+    <label class="f">Usuario<select class="inp" name="vc"><option value="">Sin enlazar</option>${perfs.filter(x => x.activo || x.id === e.vc_perfil_id).map(x => `<option value="${x.id}" ${x.id === e.vc_perfil_id ? 'selected' : ''}>${esc(x.nombre)} · ${esc(ROL_VC[x.rol] || x.rol)}</option>`).join('')}</select></label>
+    <div class="pie"><button class="btn pri">Guardar</button></div></form>`);
+  $('form', h.el).onsubmit = async ev => { ev.preventDefault(); const v = formData(ev.target).vc || null; try { await q(sb.from('pl_empleados').update({ vc_perfil_id: v }).eq('id', e.id)); h.cerrar(); toast(v ? 'Usuario enlazado' : 'Enlace quitado'); despues(); } catch (er) { toast(errMsg(er), true); } };
 }
 async function capturarPlantillas(per) {
   const [todas, emps, movs, calc] = await Promise.all([
-    q(sb.from('pl_plantillas').select('*')), q(sb.from('pl_empleados').select('id,nombre,area,cargo,activo,recibe_salario,recibe_comisiones').order('nombre')),
+    q(sb.from('pl_plantillas').select('*')), q(sb.from('pl_empleados').select('id,nombre,area,cargo,activo,recibe_salario,recibe_comisiones,vc_perfil_id').order('nombre')),
     q(sb.from('pl_movimientos').select('*').eq('periodo_id', per.id)), q(sb.rpc('pl_calcular', { p_periodo: per.id }))]);
   const enPer = new Set(calc.map(c => c.empleado_id));
   const lista = emps.map(e => ({ e, ps: plantillasDe(e, per.tipo, todas) }))
     .filter(({ e, ps }) => ps.length && e.activo && (enPer.has(e.id) || (per.tipo === 'comisiones' ? e.recibe_comisiones : e.recibe_salario)));
   const sinPl = emps.filter(e => enPer.has(e.id) && !lista.some(x => x.e.id === e.id));
   const existente = (e, p) => movs.find(mv => mv.empleado_id === e.id && (mv.plantilla_id === p.id || (mv.concepto === p.concepto && mv.tipo === p.tipo)));
+  // Datos de VerifyCredit del mes (solo si algún cálculo los usa)
+  let vc = null;
+  if (vcDisponible() && lista.some(x => x.ps.some(p => p.fuente))) { try { vc = await q(sb.rpc('pl_vc_datos', { p_periodo: per.id })); } catch (er) { vc = { disponible: false, motivo: errMsg(er) }; } }
+  const vcVal = (e, p) => { if (!p.fuente || !vc?.disponible) return null; const v = vc.empleados?.[e.id]?.[p.fuente]; return v == null ? null : +v; };
+  const num = v => Math.round(v * 100) / 100;
+  const celda = (e, p) => {
+    const mv = existente(e, p), dv = vcVal(e, p);
+    let val = mv ? (mv.cantidad ?? (p.calculo === 'fijo' ? mv.monto : '')) : dv != null ? num(dv) : p.calculo === 'fijo' && +p.valor ? +p.valor : '';
+    const nota = !p.fuente ? '' : !vc?.disponible ? '' : !e.vc_perfil_id ? '<div class="vc-orig edit">Sin usuario de VerifyCredit enlazado</div>'
+      : dv == null ? '<div class="vc-orig edit">VerifyCredit no tiene este dato</div>' : `<div class="vc-orig" data-vco="${p.id}|${e.id}"></div>`;
+    return `<td style="width:210px"><input class="inp" type="number" step="any" min="0" inputmode="decimal" data-p="${p.id}" data-e="${e.id}" ${dv != null ? `data-vc="${num(dv)}"` : ''} value="${val ?? ''}" placeholder="${esc(p.etiqueta || (p.calculo === 'fijo' ? 'Monto (L)' : 'Cantidad'))}" title="${esc(p.etiqueta || '')}">${nota}</td>`;
+  };
+  const avisoVC = !vc ? '' : !vc.disponible ? `<div class="panel" style="box-shadow:none;padding:10px 12px;margin-bottom:12px;background:#FFF8E5"><span class="small">No se pudieron traer los datos de VerifyCredit: ${esc(vc.motivo || '')}. Puedes escribirlos a mano.</span></div>`
+    : `<div class="panel" style="box-shadow:none;padding:10px 12px;margin-bottom:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#EEF4FF"><span class="small"><b>Datos de VerifyCredit al ${fc(vc.corte)}</b>${vc.origen === 'cierre' ? ' (cierre del mes)' : ' (en vivo)'} ${ii(`Los conceptos marcados con VerifyCredit se llenaron solos con el dato del mes de cada empleado: los mismos números del Panel de gestión (cobro) y de la colocación de capital nuevo (crédito). Puedes cambiar cualquier número; lo que guardes es lo que se paga.${vc.ciclo_coincide ? '' : '<br><b>Ojo:</b> las fechas de esta planilla no coinciden con el mes de cobro (del 9 al 8).'}`)}</span></div>`;
   const h = hoja(`Capturar ${per.tipo === 'comisiones' ? 'comisiones' : 'líneas'} · ${per.nombre}`, `
-    ${lista.length ? `<p class="small muted" style="margin:0 0 12px">Escribe solo las cantidades (intereses cobrados, cuentas canceladas, traslados…). El cálculo de cada empleado ya está configurado. Deja vacío lo que no aplica.</p>
-    <input class="inp" id="buscar" placeholder="Buscar empleado" style="margin-bottom:12px">
+    ${lista.length ? `${avisoVC}<div class="buscar-x" style="position:relative;margin-bottom:12px"><input class="inp" id="buscar" placeholder="Buscar empleado" style="padding-right:36px"><button type="button" id="buscarx" aria-label="Borrar búsqueda" hidden style="position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:20px;line-height:1;color:var(--gris);cursor:pointer;padding:4px 8px">×</button></div>
     <form id="fcap"><div class="lista">${lista.map(({ e, ps }) => `<div class="panel" data-emp="${e.id}" data-nom="${esc(e.nombre.toLowerCase())}"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px"><h3>${esc(e.nombre)}</h3><span class="num" data-tot>—</span></div>
-      <table class="t"><tbody>${ps.map(p => { const mv = existente(e, p); const val = mv ? (mv.cantidad ?? (p.calculo === 'fijo' ? mv.monto : '')) : ''; return `<tr><td><span class="chip ${p.tipo === 'ingreso' ? 'ok' : 'red'}" style="padding:0 7px">${p.tipo === 'ingreso' ? '+' : '−'}</span> ${esc(p.concepto)}<div class="tiny muted">${reglaPlantilla(p)}${p.empleado_id ? '' : ' · plantilla del área'}</div></td>
-        <td style="width:190px"><input class="inp" type="number" step="any" min="0" inputmode="decimal" data-p="${p.id}" data-e="${e.id}" value="${val ?? ''}" placeholder="${esc(p.etiqueta || (p.calculo === 'fijo' ? 'Monto (L)' : 'Cantidad'))}" title="${esc(p.etiqueta || '')}"></td>
-        <td class="r num" style="width:110px" data-m="${p.id}|${e.id}">—</td></tr>`; }).join('')}</tbody></table></div>`).join('')}</div>
-      ${sinPl.length ? `<p class="small muted">Sin plantilla: ${sinPl.map(e => esc(corto(e.nombre))).join(', ')}. Configúrala en la ficha del empleado o por área en Ajustes.</p>` : ''}
+      <table class="t"><tbody>${ps.map(p => `<tr><td><span class="chip ${p.tipo === 'ingreso' ? 'ok' : 'red'}" style="padding:0 7px">${p.tipo === 'ingreso' ? '+' : '−'}</span> ${esc(p.concepto)}<div class="tiny muted">${reglaPlantilla(p)}${p.empleado_id ? ' · solo de este empleado' : ' · del área'}</div></td>
+        ${celda(e, p)}
+        <td class="r num" style="width:110px" data-m="${p.id}|${e.id}">—</td></tr>`).join('')}</tbody></table></div>`).join('')}</div>
+      ${sinPl.length ? `<p class="small muted">Sin forma de pago: ${sinPl.map(e => esc(corto(e.nombre))).join(', ')}. Configúrala por área en Forma de pago o en la ficha del empleado.</p>` : ''}
       <div class="pie" style="position:sticky;bottom:0;background:#fff;padding-top:10px"><span class="small muted" id="resumen" style="margin-right:auto;align-self:center"></span><button class="btn pri">Guardar captura</button></div></form>`
-    : '<div class="vacio"><b>No hay plantillas para este tipo de planilla</b>Configura el cálculo de cada empleado en su ficha (sección Plantillas de cálculo) o por área en Ajustes.</div>'}`, { ancha: true });
+    : '<div class="vacio"><b>No hay forma de pago para este tipo de planilla</b>Configúrala por área en Forma de pago o en la ficha de cada empleado.</div>'}`, { ancha: true });
+  // marca si el número es el de VerifyCredit o se cambió a mano
+  const marcarVC = inp => { const box = $(`[data-vco="${inp.dataset.p}|${inp.dataset.e}"]`, h.el); if (!box) return; const v = +inp.dataset.vc, igual = inp.value !== '' && Math.abs(+inp.value - v) < 0.005;
+    box.classList.toggle('edit', !igual); box.innerHTML = igual ? `VerifyCredit: ${N(v)}` : `Editado a mano · VerifyCredit: ${N(v)} <button type="button" data-usar>Usar</button>`;
+    const u = $('[data-usar]', box); if (u) u.onclick = () => { inp.value = v; inp.dispatchEvent(new Event('input', { bubbles: true })); }; };
+  $$('input[data-vc]', h.el).forEach(inp => { marcarVC(inp); inp.addEventListener('input', () => marcarVC(inp)); });
+  $('#buscarx', h.el) && ($('#buscarx', h.el).onclick = () => { const b = $('#buscar', h.el); b.value = ''; b.dispatchEvent(new Event('input')); b.focus(); });
   const f = $('#fcap', h.el); if (!f) return;
   const pl = id => todas.find(p => p.id === id);
   const recalcular = () => {
@@ -4873,7 +5030,7 @@ async function capturarPlantillas(per) {
     $('#resumen', h.el).textContent = `Neto capturado: ${L(total)}`;
   };
   f.addEventListener('input', recalcular); recalcular();
-  $('#buscar', h.el).oninput = ev => { const t = ev.target.value.trim().toLowerCase(); $$('[data-emp]', h.el).forEach(b => b.hidden = t && !b.dataset.nom.includes(t)); };
+  $('#buscar', h.el).oninput = ev => { const t = ev.target.value.trim().toLowerCase(); $('#buscarx', h.el).hidden = !t; $$('[data-emp]', h.el).forEach(b => b.hidden = t && !b.dataset.nom.includes(t)); };
   f.onsubmit = async ev => {
     ev.preventDefault(); const btn = $('button.pri', f); btn.disabled = true; let n = 0;
     try {
@@ -4891,32 +5048,46 @@ async function capturarPlantillas(per) {
 }
 async function editarPlantilla(p, ambito, despues) {
   const cs = await conceptos();
-  p = p || { aplica: 'comisiones', tipo: 'ingreso', concepto: '', calculo: 'porcentaje', valor: '', factor: 100, etiqueta: '', orden: 100, activo: true, ...ambito };
+  p = p || { aplica: 'comisiones', tipo: 'ingreso', concepto: '', calculo: 'porcentaje', valor: '', factor: 100, etiqueta: '', orden: 100, activo: true, fuente: null, umbral: null, ...ambito };
+  const vcOk = vcDisponible();
+  const opFuente = (k, t) => `<option value="${k}" ${p.fuente === k ? 'selected' : ''}>${t}</option>`;
   const h = hoja(p.id ? 'Editar cálculo' : 'Nuevo cálculo', `<form>
-    ${p.empleado_id ? '' : `<label class="f">Área o cargo<input class="inp" name="area" list="dl-areas" value="${esc(p.area || '')}" required placeholder="Ej.: Gestor de cobro - Presencial"></label><datalist id="dl-areas">${[...new Set(S.areas || [])].map(a => `<option value="${esc(a)}">`).join('')}</datalist>`}
+    ${p.empleado_id ? '' : `<label class="f">Área o cargo<input class="inp" name="area" list="dl-areas" value="${esc(p.area || '')}" required placeholder="Ej.: Cobros"></label><datalist id="dl-areas">${[...new Set(S.areas || [])].map(a => `<option value="${esc(a)}">`).join('')}</datalist>`}
     <div class="row2"><label class="f">Planilla<select class="inp" name="aplica"><option value="comisiones" ${p.aplica === 'comisiones' ? 'selected' : ''}>Comisiones</option><option value="salario" ${p.aplica === 'salario' ? 'selected' : ''}>Salario (quincena)</option></select></label>
       <label class="f">Tipo<select class="inp" name="tipo"><option value="ingreso" ${p.tipo === 'ingreso' ? 'selected' : ''}>Ingreso</option><option value="deduccion" ${p.tipo === 'deduccion' ? 'selected' : ''}>Deducción</option></select></label></div>
     <label class="f">Concepto<input class="inp" name="concepto" list="dl-con2" value="${esc(p.concepto)}" required></label><datalist id="dl-con2">${cs.map(c => `<option value="${esc(c.nombre)}">`).join('')}</datalist>
-    <label class="f">Cómo se calcula<select class="inp" name="calculo">${Object.entries(CALCULOS).map(([k, t]) => `<option value="${k}" ${p.calculo === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
-    <div class="row2"><label class="f" id="lval">Valor<input class="inp" type="number" step="any" min="0" name="valor" value="${p.valor}"></label><label class="f" id="lfac">Participación (%)<input class="inp" type="number" step="any" min="0" max="100" name="factor" value="${p.factor}"></label></div>
-    <label class="f">Qué se escribe al capturar<input class="inp" name="etiqueta" value="${esc(p.etiqueta || '')}" placeholder="Ej.: Intereses cobrados (L), Cuentas canceladas, Traslados"></label>
+    <div class="row2"><label class="f">Cómo se calcula<select class="inp" name="calculo">${Object.entries(CALCULOS).map(([k, t]) => `<option value="${k}" ${p.calculo === k ? 'selected' : ''}>${t}</option>`).join('')}</select></label>
+      <label class="f" id="lfuente"><span>De dónde sale el dato ${ii('Si eliges un dato de <b>VerifyCredit</b>, al capturar la planilla se llena solo con el dato del mes de cada empleado enlazado. Siempre lo puedes cambiar a mano.')}</span><select class="inp" name="fuente">
+        <option value="">Lo escribo yo al capturar</option>
+        ${vcOk ? `<optgroup label="VerifyCredit · Cobro">${opFuente('vc_cobro_intereses', 'Intereses cobrados')}${opFuente('vc_cobro_mora', 'Mora cobrada')}${opFuente('vc_cobro_capital', 'Capital cobrado')}${opFuente('vc_cobro_logro', 'Logro de la meta (%)')}</optgroup>
+        <optgroup label="VerifyCredit · Crédito (capital nuevo)">${opFuente('vc_credito_colocado', 'Colocado por el empleado')}${opFuente('vc_credito_colocado_total', 'Colocado por toda la empresa')}${opFuente('vc_credito_desembolsos', 'Desembolsos del empleado')}${opFuente('vc_credito_verificaciones', 'Verificaciones hechas')}</optgroup>` : ''}
+      </select></label></div>
+    <div class="row2"><label class="f" id="lval">Valor<input class="inp" type="number" step="any" min="0" name="valor" value="${p.valor ?? ''}"></label><label class="f" id="lfac"><span>Participación (%) ${ii('Para comisiones compartidas: por ejemplo, 40% si el empleado recibe solo una parte.')}</span><input class="inp" type="number" step="any" min="0" max="100" name="factor" value="${p.factor}"></label><label class="f" id="lumb">Meta mínima (%)<input class="inp" type="number" step="any" min="0" name="umbral" value="${p.umbral ?? ''}"></label></div>
+    <label class="f" id="leti">Qué se escribe al capturar<input class="inp" name="etiqueta" value="${esc(p.etiqueta || '')}" placeholder="Ej.: Intereses cobrados (L), Cuentas canceladas, Traslados"></label>
     <div class="small muted" id="ejemplo"></div>
     <label class="chk"><input type="checkbox" name="activo" ${p.activo ? 'checked' : ''}>Activo</label>
     <div class="pie">${p.id ? '<button type="button" class="btn rojo" id="del">Eliminar</button>' : ''}<button class="btn pri">Guardar cálculo</button></div></form>`);
   const f = $('form', h.el);
-  const ej = () => { const c = f.calculo.value; $('#lval', h.el).firstChild.textContent = c === 'porcentaje' ? 'Porcentaje (%)' : 'Valor por unidad (L)'; $('#lval', h.el).classList.toggle('hidden', c === 'fijo'); $('#lfac', h.el).classList.toggle('hidden', c === 'fijo');
-    const pp = { calculo: c, valor: +f.valor.value || 0, factor: +f.factor.value || 100 }; const muestra = c === 'porcentaje' ? 100000 : c === 'unitario' ? 3 : 1500; const r = calcPlantilla(pp, muestra);
-    $('#ejemplo', h.el).textContent = `Ejemplo: si escribes ${N(muestra)} → ${L(r.monto)}${r.detalle ? ` (${r.detalle})` : ''}`; };
+  const ej = () => { const c = f.calculo.value, fu = f.fuente.value;
+    $('#lval', h.el).firstChild.textContent = c === 'porcentaje' ? 'Porcentaje (%)' : c === 'unitario' ? 'Valor por unidad (L)' : c === 'meta' ? 'Bono (L)' : 'Monto sugerido (L)';
+    $('#lfac', h.el).classList.toggle('hidden', c === 'fijo' || c === 'meta'); $('#lumb', h.el).classList.toggle('hidden', c !== 'meta');
+    $('#lfuente', h.el).classList.toggle('hidden', c === 'fijo'); if (c === 'fijo') f.fuente.value = '';
+    $('#leti', h.el).classList.toggle('hidden', !!f.fuente.value);
+    const pp = { calculo: c, valor: +f.valor.value || 0, factor: +f.factor.value || 100, umbral: +f.umbral.value || 0 }; const muestra = c === 'porcentaje' ? 100000 : c === 'unitario' ? 3 : c === 'meta' ? 100 : +f.valor.value || 1500; const r = calcPlantilla(pp, muestra);
+    $('#ejemplo', h.el).textContent = c === 'fijo' ? `Al capturar aparece ${L(r.monto)} y se puede cambiar.` : `Ejemplo: si ${fu ? 'el dato es' : 'escribes'} ${N(muestra)}${c === 'meta' ? '%' : ''} → ${L(r.monto)}${r.detalle ? ` (${r.detalle})` : ''}`; };
   f.oninput = ej; ej();
   f.onsubmit = async ev => {
     ev.preventDefault(); const x = formData(f);
-    const row = { aplica: x.aplica, tipo: x.tipo, concepto: x.concepto.trim(), calculo: x.calculo, valor: +x.valor || 0, factor: +x.factor || 100, etiqueta: x.etiqueta || null, activo: !!x.activo,
+    if (x.calculo === 'meta' && !(+x.umbral > 0)) return toast('Escribe la meta mínima en %', true);
+    const row = { aplica: x.aplica, tipo: x.tipo, concepto: x.concepto.trim(), calculo: x.calculo, valor: +x.valor || 0, factor: x.calculo === 'fijo' || x.calculo === 'meta' ? 100 : (+x.factor || 100),
+      umbral: x.calculo === 'meta' ? +x.umbral : null, fuente: x.calculo === 'fijo' ? null : (x.fuente || null),
+      etiqueta: x.fuente ? FUENTES[x.fuente][2] : (x.etiqueta || null), activo: !!x.activo, excluye: false,
       orden: cs.find(c => c.nombre === x.concepto.trim())?.orden || p.orden || 100, empleado_id: p.empleado_id || null, area: p.empleado_id ? null : (x.area || '').trim() };
     try { if (p.id) await q(sb.from('pl_plantillas').update(row).eq('id', p.id)); else await q(sb.from('pl_plantillas').insert(row)); h.cerrar(); toast('Cálculo guardado'); despues(); } catch (er) { toast(errMsg(er), true); }
   };
   $('#del', h.el) && ($('#del', h.el).onclick = async () => { try { await q(sb.from('pl_plantillas').delete().eq('id', p.id)); h.cerrar(); toast('Cálculo eliminado'); despues(); } catch (er) { toast(errMsg(er), true); } });
 }
-const tablaPlantillas = ps => ps.length ? `<div class="tscroll"><table class="t"><thead><tr><th>Planilla</th><th>Concepto</th><th>Cálculo</th><th>Se escribe</th></tr></thead><tbody>${ps.map(p => `<tr class="click" data-pl="${p.id}" style="${p.activo ? '' : 'opacity:.45'}"><td class="small">${p.aplica === 'comisiones' ? 'Comisiones' : 'Salario'}</td><td><span class="chip ${p.tipo === 'ingreso' ? 'ok' : 'red'}" style="padding:0 7px">${p.tipo === 'ingreso' ? '+' : '−'}</span> ${esc(p.concepto)}${p.area ? `<div class="tiny muted">${esc(p.area)}</div>` : ''}</td><td class="small">${reglaPlantilla(p)}</td><td class="small muted">${esc(p.etiqueta || '')}</td></tr>`).join('')}</tbody></table></div>` : '<div class="vacio">Sin cálculos configurados.</div>';
+const tablaPlantillas = ps => ps.length ? `<div class="tscroll"><table class="t fp-t"><thead><tr><th>Planilla</th><th>Concepto</th><th>Cálculo</th><th>Dato</th></tr></thead><tbody>${ps.map(p => `<tr class="click" data-pl="${p.id}" style="${p.activo ? '' : 'opacity:.45'}"><td class="small">${p.aplica === 'comisiones' ? 'Comisiones' : 'Salario'}</td><td><span class="chip ${p.tipo === 'ingreso' ? 'ok' : 'red'}" style="padding:0 7px">${p.tipo === 'ingreso' ? '+' : '−'}</span> ${esc(p.concepto)}${p.area ? `<div class="tiny muted">${esc(p.area)}</div>` : ''}</td><td class="small">${reglaPlantilla(p)}</td><td>${chipFuente(p)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="vacio">Sin cálculos configurados.</div>';
 
 /* ===================== ADMIN: solicitudes ===================== */
 async function vSolicitudes() {
@@ -5341,7 +5512,7 @@ function htmlLiquidacion(e, r, impresion = false) {
 
 /* ===================== arranque ===================== */
 // Versión de esta copia de la app. Debe coincidir con version.json; al publicar una nueva se suben las dos.
-const APP_VERSION = '86';
+const APP_VERSION = '87';
 /* Actualización automática: la app revisa version.json (archivo pequeño) al abrir, al volver a la app y cada 15 minutos.
    Si hay una versión nueva: si la persona no está escribiendo ni tiene una ventana abierta, recarga sola;
    si está en medio de algo, muestra un aviso con el botón "Actualizar". */
