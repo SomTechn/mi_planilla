@@ -176,3 +176,149 @@ end $function$;
 -- Ponerse al día: feriados "para todos" que ya existen y caen en planillas abiertas
 -- (hoy: Navidad 25 y 26 de diciembre, Año Nuevo 1 y 2 de enero en la 2ª quincena de diciembre).
 select public.pl__aplicar_feriados(null, null);
+
+-- Desglose del salario en el comprobante: el salario de la quincena (120 h menos lo no laborado)
+-- se reparte en Salario ordinario, Feriados, Vacaciones, Incapacidad y Permisos con goce, con horas,
+-- tarifa y días de cada uno. Lo no pagado (faltas, permisos sin goce, horas no laboradas) sale como
+-- línea informativa sin monto. El total de ingresos y el neto quedan exactamente igual que antes.
+-- Solo afecta planillas abiertas y nuevas: las cerradas guardan su comprobante.
+create or replace function public.pl__calc(p_periodo uuid, p_emp uuid)
+ returns jsonb
+ language plpgsql
+ stable security definer
+ set search_path to 'public'
+as $function$
+declare
+  per pl_periodos; e pl_empleados; r record;
+  ing jsonb := '[]'::jsonb; ded jsonb := '[]'::jsonb;
+  hora numeric; v numeric; v_desc numeric; v_horas numeric; v_he numeric; v_fer int; v_min numeric; n int;
+  v_sum numeric; v_det text; t_ing numeric := 0; t_ded numeric := 0;
+  v_dias jsonb := '{}'::jsonb;
+  v_rest numeric; v_h numeric; v_m numeric; v_mtot numeric; v_mpart numeric := 0; v_aus text;
+  pagadas jsonb := '[]'::jsonb; xp jsonb;
+begin
+  if not pl_es_admin() and p_emp is distinct from pl_mi_empleado() then raise exception 'Solo administradores de planilla'; end if;
+  select * into per from pl_periodos where id = p_periodo;
+  select * into e from pl_empleados where id = p_emp;
+
+  -- Todos los montos de ingresos y deducciones se redondean a lempiras enteros (sin centavos)
+  if per.tipo = 'salario' then
+    hora := coalesce(e.salario_mensual,0) / 240.0;
+    select coalesce(sum(greatest(0, 8 - horas)),0), coalesce(sum(horas_extra),0),
+           count(*) filter (where feriado), coalesce(sum(minutos_tarde),0), count(*)
+      into v_desc, v_he, v_fer, v_min, n
+      from pl_asistencia a where a.periodo_id = p_periodo and a.empleado_id = p_emp;
+    select coalesce(jsonb_object_agg(marca, c), '{}'::jsonb) into v_dias
+      from (select marca, count(*) c from pl_asistencia where periodo_id = p_periodo and empleado_id = p_emp group by marca) x;
+    v_horas := greatest(0, 120 - v_desc);
+    v_mtot := round(v_horas * hora);
+
+    -- días pagados que no son trabajo ordinario
+    v_rest := v_horas;
+    for r in
+      select k.concepto, count(a.*) dias, coalesce(sum(least(a.horas, 8)),0) horas,
+             string_agg(to_char(a.fecha,'DD/MM'), ', ' order by a.fecha) fechas
+        from (values ('R','Feriados',1),('V','Vacaciones',2),('I','Incapacidad',3),('L','Permisos con goce',4)) k(marca, concepto, orden)
+        join pl_asistencia a on a.marca = k.marca and a.periodo_id = p_periodo and a.empleado_id = p_emp and a.horas > 0
+       group by k.concepto, k.orden order by k.orden
+    loop
+      v_h := least(r.horas, v_rest);
+      if v_h > 0 then
+        v_m := round(v_h * hora);
+        v_mpart := v_mpart + v_m; v_rest := v_rest - v_h;
+        pagadas := pagadas || jsonb_build_object('concepto', r.concepto, 'tiempo', v_h, 'tarifa', round(hora,2), 'monto', v_m,
+                                                 'dias', round(v_h / 8.0, 2), 'detalle', r.fechas);
+      end if;
+    end loop;
+    ing := ing || jsonb_build_object('concepto','Salario ordinario','tiempo',v_rest,'tarifa',round(hora,2),'monto',v_mtot - v_mpart,
+                                     'dias', round(v_rest / 8.0, 2));
+    for xp in select * from jsonb_array_elements(pagadas) loop ing := ing || xp; end loop;
+
+    -- lo no pagado: solo informativo (ya está restado de las horas)
+    if v_desc > 0 then
+      select string_agg(t, ' · ' order by o) into v_aus from (
+        select 1 o, case when count(*) = 1 then 'Falta' else 'Faltas' end || ': ' || string_agg(to_char(fecha,'DD/MM'), ', ' order by fecha) t
+          from pl_asistencia where periodo_id = p_periodo and empleado_id = p_emp and marca = 'F' and horas < 8 having count(*) > 0
+        union all
+        select 2, 'Permiso sin goce: ' || string_agg(to_char(fecha,'DD/MM'), ', ' order by fecha)
+          from pl_asistencia where periodo_id = p_periodo and empleado_id = p_emp and marca = 'P' and horas < 8 having count(*) > 0
+        union all
+        select 3, 'Antes de ingresar o después de la baja: ' || count(*) || case when count(*) = 1 then ' día' else ' días' end
+          from pl_asistencia where periodo_id = p_periodo and empleado_id = p_emp and marca = 'N' and horas < 8 having count(*) > 0
+        union all
+        select 4, 'Horas no laboradas: ' || string_agg(to_char(fecha,'DD/MM') || ' ' || pl__hhmm(8 - horas), ', ' order by fecha)
+          from pl_asistencia where periodo_id = p_periodo and empleado_id = p_emp and marca not in ('F','P','N') and horas < 8 having count(*) > 0) s;
+      ing := ing || jsonb_build_object('concepto','No laborado','tiempo',v_desc,'tarifa',round(hora,2),'monto',0,
+                                       'dias', round(v_desc / 8.0, 2), 'info', true, 'descontado', round(v_desc * hora), 'detalle', v_aus);
+    end if;
+
+    if coalesce(e.seguro_medico,0) > 0 then
+      ing := ing || jsonb_build_object('concepto','Seguro médico','monto',round(e.seguro_medico));
+    end if;
+    if v_he > 0 then
+      ing := ing || jsonb_build_object('concepto','Horas extra diurnas','tiempo',v_he,'tarifa',round(hora*1.25,2),'monto',round(v_he*hora*1.25));
+    end if;
+    if v_fer > 0 then
+      ing := ing || jsonb_build_object('concepto','Feriados trabajados','tiempo',v_fer*8,'tarifa',round(hora,2),'monto',round(v_fer*8*hora),'dias',v_fer);
+    end if;
+    if v_min > 0 then
+      ded := ded || jsonb_build_object('concepto','Llegadas tarde','detalle',pl__hhmm(v_min / 60.0),'monto',round(v_min*coalesce(e.salario_mensual,0)/14400.0));
+    end if;
+  end if;
+
+  if per.tipo = 'salario' then
+    select coalesce(sum(horas),0), string_agg(to_char(fecha,'DD/MM') || ': ' || pl__hhmm(horas), ' · ' order by fecha)
+      into v_sum, v_det from pl_horas_extra
+     where periodo_id = p_periodo and empleado_id = p_emp and tipo = 'extra' and estado = 'aprobada' and destino = 'pagar';
+    if v_sum > 0 then
+      hora := coalesce(e.salario_mensual,0) / 240.0;
+      ing := ing || jsonb_build_object('concepto','Horas extra','tiempo',v_sum,'tarifa',round(hora * coalesce(pl_par('factor_he')::numeric,1.25),2),
+                                       'monto',round(v_sum * hora * coalesce(pl_par('factor_he')::numeric,1.25)),'detalle',v_det);
+    end if;
+  end if;
+
+  for r in select * from pl_movimientos where periodo_id = p_periodo and empleado_id = p_emp and tipo = 'ingreso' order by orden, creado_en loop
+    ing := ing || jsonb_build_object('concepto',r.concepto,'monto',round(r.monto),'detalle',r.detalle);
+  end loop;
+
+  select coalesce(sum(monto),0), string_agg(to_char(fecha,'DD/MM') || ': L ' || to_char(monto,'FM999,990'), ' · ' order by fecha)
+    into v_sum, v_det from pl_adelantos where periodo_id = p_periodo and empleado_id = p_emp and estado = 'aprobado';
+  if v_sum > 0 then
+    ded := ded || jsonb_build_object('concepto', case when per.tipo='salario' then 'Adelanto de salario' else 'Vales / adelantos' end,
+                                     'monto', round(v_sum), 'detalle', v_det);
+  end if;
+
+  for r in
+    select p.*, p.monto_total - coalesce((select sum(pp.monto) from pl_prestamo_pagos pp
+                                           where pp.prestamo_id = p.id and not pp.anulado
+                                             and pp.periodo_id is distinct from p_periodo),0) as saldo
+      from pl_prestamos p
+     where p.empleado_id = p_emp and p.activo and p.aplica_en = per.tipo
+       and (p.fecha is null or p.fecha <= per.fecha_fin)
+     order by p.fecha nulls first, p.codigo
+  loop
+    if r.saldo >= 0.5 then
+      v := round(least(r.cuota, r.saldo));
+      ded := ded || jsonb_build_object('concepto','Préstamo ' || r.codigo,'monto',v,'saldo',greatest(0, round(r.saldo - v,2)),
+                                       'prestamo_id',r.id,'detalle',r.descripcion);
+    end if;
+  end loop;
+
+  for r in select * from pl_movimientos where periodo_id = p_periodo and empleado_id = p_emp and tipo = 'deduccion' order by orden, creado_en loop
+    ded := ded || jsonb_build_object('concepto',r.concepto,'monto',round(r.monto),'detalle',r.detalle);
+  end loop;
+
+  select coalesce(sum((x->>'monto')::numeric),0) into t_ing from jsonb_array_elements(ing) x;
+  select coalesce(sum((x->>'monto')::numeric),0) into t_ded from jsonb_array_elements(ded) x;
+
+  return jsonb_build_object(
+    'empleado_id', e.id, 'numero_empleado', e.numero, 'nombre', e.nombre, 'identidad', e.identidad,
+    'cargo', e.cargo, 'area', e.area, 'salario_mensual', e.salario_mensual, 'fecha_ingreso', e.fecha_ingreso,
+    'metodo_pago', e.metodo_pago, 'banco', e.banco, 'cuenta', e.cuenta,
+    'periodo', jsonb_build_object('id',per.id,'codigo',per.codigo,'tipo',per.tipo,'nombre',per.nombre,
+                                  'fecha_inicio',per.fecha_inicio,'fecha_fin',per.fecha_fin,'fecha_pago',per.fecha_pago),
+    'asistencia', case when per.tipo='salario' then jsonb_build_object('registros',n,'horas_descontadas',v_desc,
+                     'horas_extra',v_he,'feriados',v_fer,'minutos_tarde',v_min,'marcas',v_dias) end,
+    'ingresos', ing, 'deducciones', ded,
+    'total_ingresos', t_ing, 'total_deducciones', t_ded, 'neto', t_ing - t_ded);
+end $function$;

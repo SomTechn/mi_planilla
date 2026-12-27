@@ -251,6 +251,7 @@ body.bloqueada #app{visibility:hidden}
 .cp-l .mt{font-family:Poppins;font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
 .cp-l .dt{grid-column:1/-1;font-size:12px;color:var(--gris)}
 .cp-l .sal{grid-column:1/-1;font-size:12px;color:var(--azul2)}
+.cp-l.cp-info>span:first-child,.cp-l.cp-info .mt{color:var(--gris);font-weight:500}.cp-l.cp-info .mt{font-family:inherit;font-size:13px}
 .cp-tot{display:flex;justify-content:space-between;font-weight:700;padding-top:10px;font-size:14px}
 .cp-neto{background:var(--amarillo);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 22px;position:relative}
 .cp-neto::before{content:"";position:absolute;left:0;right:0;top:-6px;height:12px;background:radial-gradient(circle at 6px 6px,#fff 4.5px,transparent 5px) 0 0/16px 12px repeat-x}
@@ -1762,11 +1763,11 @@ function resumenFila(c) {
   const adel = ded.filter(d => /^Adelanto|^Vales \/ adelantos/.test(d.concepto)).reduce((a, d) => a + +d.monto, 0);
   const pres = ded.filter(d => d.prestamo_id).reduce((a, d) => a + +d.monto, 0);
   const otras = +c.total_deducciones - adel - pres;
-  const base = (c.ingresos || []).filter(x => ING_PLANILLA.has(x.concepto)).reduce((a, x) => a + +x.monto, 0);
+  const base = (c.ingresos || []).filter(x => ING_PLANILLA.has(x.concepto) && (x.tiempo != null || x.concepto === 'Seguro médico')).reduce((a, x) => a + +x.monto, 0);
   return { adel, pres, otras, base, otrosIng: +c.total_ingresos - base };
 }
 // Ingresos que calcula la planilla de salario; todo lo demás son líneas de "Otros ingresos".
-const ING_PLANILLA = new Set(['Salario ordinario', 'Seguro médico', 'Horas extra diurnas', 'Feriados trabajados', 'Horas extra']);
+const ING_PLANILLA = new Set(['Salario ordinario', 'Seguro médico', 'Horas extra diurnas', 'Feriados trabajados', 'Horas extra', 'Feriados', 'Vacaciones', 'Incapacidad', 'Permisos con goce']);
 
 /* ===================== PLANILLAS (períodos) ===================== */
 async function vPlanillas() {
@@ -2276,6 +2277,7 @@ async function vComprobanteAdmin(perId, empId) {
   $('#wa', m).onclick = () => compartirWA(c, emp.telefono);
 }
 
+const diasTxt = d => `${N(d)} ${+d === 1 ? 'día' : 'días'}`;
 function htmlComprobante(c, { numero, borrador, recibido } = {}) {
   const p = c.periodo || {};
   const ing = c.ingresos || [], ded = c.deducciones || [];
@@ -2298,7 +2300,7 @@ function htmlComprobante(c, { numero, borrador, recibido } = {}) {
     </section>
     <section class="cp-cols">
       <div class="cp-col"><h4><span>Ingresos</span></h4>
-        ${ing.map(x => `<div class="cp-l"><span>${esc(x.concepto)}</span><span class="mt">${L(x.monto)}</span>${x.tiempo != null ? `<span class="dt">${hrs(x.tiempo)} × ${L(x.tarifa)}</span>` : ''}${x.detalle ? `<span class="dt">${esc(x.detalle)}</span>` : ''}</div>`).join('') || '<div class="small muted">Sin ingresos</div>'}
+        ${ing.map(x => `<div class="cp-l${x.info ? ' cp-info' : ''}"><span>${esc(x.concepto)}</span><span class="mt">${x.info ? 'No se paga' : L(x.monto)}</span>${x.tiempo != null ? `<span class="dt">${hrs(x.tiempo)} × ${L(x.tarifa)}${x.info && x.descontado ? ` = ${L(x.descontado)}` : ''}${x.dias != null ? ` · ${diasTxt(x.dias)}` : ''}</span>` : ''}${x.detalle ? `<span class="dt">${esc(x.detalle)}</span>` : ''}</div>`).join('') || '<div class="small muted">Sin ingresos</div>'}
         <div class="cp-tot"><span>Total ingresos</span><span class="num">${L(c.total_ingresos)}</span></div></div>
       <div class="cp-col"><h4><span>Deducciones</span></h4>
         ${ded.map(x => `<div class="cp-l"><span>${esc(x.concepto)}</span><span class="mt">${L(x.monto)}</span>${x.detalle && !x.prestamo_id ? `<span class="dt">${esc(x.detalle)}</span>` : ''}${x.saldo != null ? `<span class="sal">Saldo después de este pago: ${L(x.saldo)}</span>` : ''}</div>`).join('') || '<div class="small muted">Sin deducciones</div>'}
@@ -2337,7 +2339,7 @@ function imprimir(items, per) {
 function textoWA(c) {
   const p = c.periodo || {};
   const l = [`*${empNombre() || 'Mi Planilla'} · Comprobante de pago*`, `${c.nombre}`, `${p.nombre} (${fc(p.fecha_inicio)} al ${fc(p.fecha_fin)})`, '', '*Ingresos*'];
-  (c.ingresos || []).forEach(x => l.push(`• ${x.concepto}: ${L(x.monto)}`));
+  (c.ingresos || []).forEach(x => l.push(`• ${x.concepto}${x.dias != null ? ` (${diasTxt(x.dias)})` : ''}: ${x.info ? 'no se paga' : L(x.monto)}`));
   l.push(`Total: ${L(c.total_ingresos)}`, '', '*Deducciones*');
   (c.deducciones || []).forEach(x => l.push(`• ${x.concepto}: ${L(x.monto)}${x.saldo != null ? ` (saldo ${L(x.saldo)})` : ''}`));
   l.push(`Total: ${L(c.total_deducciones)}`, '', `*Total a pagar: ${L(c.neto)}*`);
