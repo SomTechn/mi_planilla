@@ -2282,7 +2282,7 @@ function htmlComprobante(c, { numero, borrador, recibido } = {}) {
   const a = c.asistencia;
   const marcas = a?.marcas || {};
   const asis = a ? [
-    ['Días trabajados', marcas.T], ['Faltas', marcas.F], ['Vacaciones', marcas.V], ['Incapacidad', marcas.I], ['Permisos sin goce', marcas.P], ['Libres', marcas.L],
+    ['Días trabajados', marcas.T], ['Feriados', marcas.R], ['Vacaciones', marcas.V], ['Faltas', marcas.F], ['Incapacidad', marcas.I], ['Permisos sin goce', marcas.P], ['Libres', marcas.L],
     ['Horas extra', a.horas_extra > 0 ? hrs(a.horas_extra) : 0], ['Feriados trabajados', a.feriados], ['Tiempo tarde', a.minutos_tarde > 0 ? hhmm(a.minutos_tarde) : 0]
   ].filter(([, v]) => v && v != 0) : [];
   return `<article class="cp">
@@ -2341,6 +2341,8 @@ function textoWA(c) {
   l.push(`Total: ${L(c.total_ingresos)}`, '', '*Deducciones*');
   (c.deducciones || []).forEach(x => l.push(`• ${x.concepto}: ${L(x.monto)}${x.saldo != null ? ` (saldo ${L(x.saldo)})` : ''}`));
   l.push(`Total: ${L(c.total_deducciones)}`, '', `*Total a pagar: ${L(c.neto)}*`);
+  const mc = c.asistencia?.marcas || {}; const dias = [['Feriados', mc.R], ['Vacaciones', mc.V]].filter(([, v]) => +v > 0);
+  if (dias.length) l.push('', dias.map(([k, v]) => `${k}: ${v} ${+v === 1 ? 'día' : 'días'}`).join(' · '));
   return l.join('\n');
 }
 function compartirWA(c, tel) {
@@ -4625,7 +4627,7 @@ async function vMiTiempo(tab) {
     const fs = await q(sb.rpc('pl_mis_feriados'));
     const disp = fs.filter(f => f.estado === 'disponible').length;
     cuerpo = `<div class="totales" style="grid-template-columns:1fr 1fr"><div class="neto"><div class="k">Feriados disponibles para tomar</div><div class="v">${disp}</div></div><div><div class="k">Tomados o solicitados</div><div class="v">${fs.filter(f => f.estado === 'tomado' || f.estado === 'solicitado').length}</div></div></div>
-      <p class="small muted" style="margin:12px 0">Son feriados autorizados por la empresa que puedes tomar como día libre pagado. Elige el día y tu jefe lo aprueba.</p>
+      <h2 style="margin:20px 0 10px">Feriados${ii('<b>Libre para todos:</b> ese día descansas con goce de sueldo; no tienes que pedirlo.<br><br><b>Disponible:</b> lo puedes tomar como día libre pagado. Elige el día y tu jefe lo aprueba.')}</h2>
       ${htmlFeriados(fs, true)}`;
   } else {
     const [b, mis, aj] = await Promise.all([q(sb.rpc('pl_banco_horas')), q(sb.from('pl_horas_extra').select('*').eq('empleado_id', S.yo.id).order('fecha', { ascending: false }).limit(40)), cargarAjustes(S.yo.id)]);
@@ -4636,10 +4638,10 @@ async function vMiTiempo(tab) {
     <div class="tabs">${tabs.map(([k, t]) => `<a href="#/mi-tiempo/${k}" class="${k === tab ? 'on' : ''}">${t}</a>`).join('')}</div>${cuerpo}`);
   $$('[data-fer]', mt).forEach(b => b.onclick = () => solicitarFeriado(b.dataset.fer, b.dataset.nom, b.dataset.vence));
 }
-const ESTADO_FER = { disponible: '<span class="chip ok">Disponible</span>', solicitado: '<span class="chip warn">Solicitado</span>', tomado: '<span class="chip gris">Tomado</span>', vencido: '<span class="chip red">Vencido</span>' };
+const ESTADO_FER = { libre: '<span class="chip ok">Libre para todos</span>', disponible: '<span class="chip ok">Disponible</span>', solicitado: '<span class="chip warn">Solicitado</span>', tomado: '<span class="chip gris">Tomado</span>', vencido: '<span class="chip red">Vencido</span>' };
 function htmlFeriados(fs, propio = false) {
   if (!fs.length) return '<div class="vacio">No hay feriados autorizados por ahora</div>';
-  return `<div class="tscroll"><table class="t"><tbody>${fs.map(f => `<tr><td><b>${esc(f.nombre)}</b><div class="tiny muted">Feriado del ${fl(f.fecha)}${f.vence ? ` · tomar hasta el ${fc(f.vence)}` : ''}${f.tomado_el ? ` · ${f.estado === 'tomado' ? 'tomado' : 'pedido'} para el ${fl(f.tomado_el)}` : ''}</div></td>
+  return `<div class="tscroll"><table class="t"><tbody>${fs.map(f => `<tr><td><b>${esc(f.nombre)}</b><div class="tiny muted">Feriado del ${fl(f.fecha)}${f.vence && f.estado !== 'libre' ? ` · tomar hasta el ${fc(f.vence)}` : ''}${f.tomado_el ? ` · ${f.estado === 'tomado' ? 'tomado' : 'pedido'} para el ${fl(f.tomado_el)}` : ''}</div></td>
     <td class="r">${ESTADO_FER[f.estado] || ''}</td>${propio ? `<td class="r">${f.estado === 'disponible' ? `<button class="btn sm pri" data-fer="${f.id}" data-nom="${esc(f.nombre)}" data-vence="${f.vence || ''}">Solicitar</button>` : ''}</td>` : ''}</tr>`).join('')}</tbody></table></div>`;
 }
 function solicitarFeriado(id, nombre, vence) {
@@ -4695,22 +4697,24 @@ async function gestionarFeriados(cont) {
   const fs = await q(sb.from('pl_feriados').select('*').order('fecha', { ascending: false }));
   let usos = []; try { usos = await q(sb.from('pl_permisos').select('feriado_id,estado').not('feriado_id', 'is', null).in('estado', ['pendiente', 'aprobado'])); } catch (_) { }
   const cuenta = (id, e) => usos.filter(u => u.feriado_id === id && u.estado === e).length;
-  cont.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px"><h3>Feriados para tomar</h3><button class="btn sm pri" id="nfer">${ICON.mas}Agregar feriado</button></div>
-    <p class="small muted" style="margin:0 0 10px">Feriados autorizados que los empleados pueden pedir como día libre pagado desde "Mi tiempo". Aplican a todos los que ya trabajaban en esa fecha.</p>
-    ${fs.length ? fs.map(f => `<div class="interr" style="${f.activo ? '' : 'opacity:.55'}"><div><div class="t">${esc(f.nombre)}</div><div class="small muted">${fl(f.fecha)}${f.vence ? ` · tomar hasta el ${fc(f.vence)}` : ''} · ${cuenta(f.id, 'aprobado')} tomados · ${cuenta(f.id, 'pendiente')} por aprobar</div></div>
+  cont.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px"><h3>Feriados${ii('<b>Libre para todos:</b> ese día queda marcado solo como feriado (día libre pagado) en la asistencia de todos y sale en sus comprobantes. Se respetan vacaciones, incapacidades y a quien marcó entrada ese día.<br><br><b>Para tomar otro día:</b> cada empleado lo pide desde "Mi tiempo" y tú lo apruebas.<br><br>Si apagas un feriado, su marca se quita de las planillas abiertas.')}</h3><button class="btn sm pri" id="nfer">${ICON.mas}Agregar feriado</button></div>
+    ${fs.length ? fs.map(f => `<div class="interr" style="${f.activo ? '' : 'opacity:.55'}"><div><div class="t">${esc(f.nombre)} ${f.para_todos ? '<span class="chip ok">Libre para todos</span>' : '<span class="chip gris">Para tomar otro día</span>'}</div><div class="small muted">${fl(f.fecha)}${f.para_todos ? '' : `${f.vence ? ` · tomar hasta el ${fc(f.vence)}` : ''} · ${cuenta(f.id, 'aprobado')} tomados · ${cuenta(f.id, 'pendiente')} por aprobar`}</div></div>
       <label class="sw" title="Activo"><input type="checkbox" data-fact="${f.id}" ${f.activo ? 'checked' : ''} aria-label="Activo"><i></i></label></div>`).join('') : '<div class="vacio">Sin feriados</div>'}`;
   $('#nfer', cont).onclick = () => {
     const h = hoja('Agregar feriado', `<form><label class="f">Nombre<input class="inp" name="nombre" required maxlength="80" placeholder="Ej.: Feriado Morazánico (viernes 9 de octubre)"></label>
-      <div class="row2"><label class="f">Fecha del feriado<input class="inp" type="date" name="fecha" required></label><label class="f">Tomar hasta (opcional)<input class="inp" type="date" name="vence"></label></div>
+      <div role="radiogroup" style="display:flex;gap:14px;flex-wrap:wrap"><label class="chk"><input type="radio" name="modo" value="todos" checked>Libre para todos ese día</label><label class="chk"><input type="radio" name="modo" value="tomar">Cada uno lo toma otro día</label></div>
+      <div class="row2"><label class="f">Fecha del feriado<input class="inp" type="date" name="fecha" required></label><label class="f hidden" data-vence>Tomar hasta (opcional)<input class="inp" type="date" name="vence"></label></div>
       <div class="pie"><button class="btn pri">Guardar feriado</button></div></form>`);
-    $('form', h.el).onsubmit = async ev => {
-      ev.preventDefault(); const x = formData(ev.target);
-      if (x.vence && x.vence < x.fecha) return toast('"Tomar hasta" debe ser después del feriado', true);
-      try { await q(sb.from('pl_feriados').insert({ nombre: x.nombre.trim(), fecha: x.fecha, vence: x.vence || null })); h.cerrar(); toast('Feriado agregado'); gestionarFeriados(cont); } catch (er) { toast(errMsg(er), true); }
+    const fm = $('form', h.el);
+    $$('input[name=modo]', fm).forEach(r => r.onchange = () => $('[data-vence]', fm).classList.toggle('hidden', fm.modo.value === 'todos'));
+    fm.onsubmit = async ev => {
+      ev.preventDefault(); const x = formData(ev.target); const todos = x.modo !== 'tomar';
+      if (!todos && x.vence && x.vence < x.fecha) return toast('"Tomar hasta" debe ser después del feriado', true);
+      try { await q(sb.from('pl_feriados').insert({ nombre: x.nombre.trim(), fecha: x.fecha, vence: todos ? x.fecha : (x.vence || null), para_todos: todos })); h.cerrar(); toast(todos ? 'Feriado agregado: ya se marcó a todos en las planillas abiertas' : 'Feriado agregado'); gestionarFeriados(cont); } catch (er) { toast(errMsg(er), true); }
     };
   };
   $$('[data-fact]', cont).forEach(ch => ch.onchange = async () => {
-    try { await q(sb.from('pl_feriados').update({ activo: ch.checked }).eq('id', ch.dataset.fact)); toast(ch.checked ? 'Feriado activado' : 'Feriado desactivado'); }
+    try { await q(sb.from('pl_feriados').update({ activo: ch.checked }).eq('id', ch.dataset.fact)); toast(ch.checked ? 'Feriado activado' : 'Feriado desactivado'); gestionarFeriados(cont); }
     catch (er) { ch.checked = !ch.checked; toast(errMsg(er), true); }
   });
 }
@@ -5512,7 +5516,7 @@ function htmlLiquidacion(e, r, impresion = false) {
 
 /* ===================== arranque ===================== */
 // Versión de esta copia de la app. Debe coincidir con version.json; al publicar una nueva se suben las dos.
-const APP_VERSION = '87';
+const APP_VERSION = '88';
 /* Actualización automática: la app revisa version.json (archivo pequeño) al abrir, al volver a la app y cada 15 minutos.
    Si hay una versión nueva: si la persona no está escribiendo ni tiene una ventana abierta, recarga sola;
    si está en medio de algo, muestra un aviso con el botón "Actualizar". */
