@@ -282,6 +282,77 @@ main.ancho{max-width:none}
 .achip{text-decoration:none;flex:none;border:1px solid var(--linea);background:#fff;border-radius:999px;padding:7px 14px;font:600 13.5px system-ui;color:var(--tinta);cursor:pointer;white-space:nowrap;display:inline-flex;gap:6px;align-items:center}
 .achip .n{background:var(--suave);color:var(--azul2);border-radius:999px;padding:0 7px;font-size:12px}
 .achip.on{background:var(--azul);border-color:var(--azul);color:#fff}.achip.on .n{background:rgba(255,255,255,.2);color:#fff}
+/* ---------- equipos de la empresa ---------- */
+.eq-tot{grid-template-columns:repeat(5,1fr)}
+@media (max-width:860px){.eq-tot{grid-template-columns:repeat(2,1fr)}.eq-tot>div:last-child{grid-column:1/-1}}
+.eq-barra{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.eq-buscar{position:relative;flex:1;min-width:220px}.eq-buscar .inp{padding-right:36px}
+.eq-buscar button{position:absolute;right:6px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:20px;line-height:1;color:var(--gris);cursor:pointer;padding:4px 8px}
+.eq-filas{display:grid;gap:8px;margin-bottom:14px}
+.achip svg{width:16px;height:16px}
+.eq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.eq-grid.emp{grid-template-columns:repeat(auto-fill,minmax(380px,1fr))}
+@media (max-width:520px){.eq-grid,.eq-grid.emp{grid-template-columns:minmax(0,1fr)}}
+.eq-card{background:#fff;border:1px solid var(--linea);border-radius:var(--r-m);padding:14px;display:flex;flex-direction:column;gap:10px;cursor:pointer;transition:border-color .15s,box-shadow .15s;min-width:0}
+.eq-card:hover{border-color:#B9CDEE;box-shadow:var(--sombra)}
+.eq-card.baja{opacity:.7}
+.eq-cab{display:flex;gap:12px;align-items:flex-start}
+.eq-nom{flex:1;min-width:0}.eq-nom .t{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eq-nom .s,.eq-quien .s,.eq-fila .s,.eq-sel .s,.eq-emp .s{font-size:12.5px;color:var(--gris)}
+.eq-ic{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:var(--suave);color:var(--azul2);overflow:hidden}
+.eq-ic svg{width:22px;height:22px}.eq-ic img{width:100%;height:100%;object-fit:cover}
+.eq-ic.sm{width:34px;height:34px;border-radius:10px}.eq-ic.sm svg{width:18px;height:18px}
+.eq-ic.lg{width:56px;height:56px;border-radius:14px}.eq-ic.lg svg{width:28px;height:28px}
+.eq-ic.t-computadora,.eq-ic.t-tablet{background:#F1EAFE;color:#5B2DB0}
+.eq-ic.t-carro,.eq-ic.t-moto{background:#E7F7EE;color:#11733F}
+.eq-ic.t-otro{background:#FFF3E0;color:#9A5A00}
+.eq-datos{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--tinta)}
+.eq-datos b{color:var(--gris);font-weight:500;margin-right:3px}
+.eq-quien{display:flex;gap:10px;align-items:center;background:var(--fondo);border-radius:10px;padding:8px 10px}
+.eq-quien .grow,.eq-fila .grow{flex:1;min-width:0}.eq-quien .t,.eq-fila .t{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.eq-av{flex:none;width:32px;height:32px;border-radius:50%;background:var(--tinta);color:#fff;display:grid;place-items:center;font:600 12px Poppins,sans-serif}
+.eq-av.vacio-av{background:#E4EAF4;color:var(--gris2)}.eq-av.g{width:42px;height:42px;font-size:14px;background:var(--azul)}
+.eq-acc{display:flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:flex-end;margin-top:auto}
+.eq-acc .grow{flex:1}
+.eq-emp{display:flex;flex-direction:column;gap:10px}
+.eq-emp-cab{display:flex;gap:12px;align-items:center}.eq-emp-cab .grow{flex:1;min-width:0}
+.eq-emp-l{display:grid;grid-template-columns:minmax(0,1fr)}
+.eq-fila .t{display:flex;gap:8px;align-items:center;min-width:0}.eq-fila .t>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.eq-fila .t .chip{flex:none}
+.eq-fila .s{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eq-fila .btn{flex:none}
+.eq-fila{display:flex;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--linea);cursor:pointer}
+.eq-fila:first-child{border-top:0}
+.eq-sin{display:flex;flex-wrap:wrap;gap:6px}
+.eq-form{display:grid;gap:12px}
+.eqf{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--gris)}
+.eq-opc{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.eq-sel{display:flex;gap:12px;align-items:center;background:var(--fondo);border:1px solid var(--linea);border-radius:12px;padding:10px 12px}.eq-sel .t{font-weight:600}
+.eq-fotos{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.eq-foto,.eq-foto-add{position:relative;width:78px;height:78px;border-radius:10px;overflow:hidden;border:1px solid var(--linea);background:var(--fondo);flex:none;display:block}
+.eq-foto img{width:100%;height:100%;object-fit:cover;display:block}
+.eq-foto button{position:absolute;top:3px;right:3px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(10,42,102,.75);color:#fff;font-size:15px;line-height:1;cursor:pointer}
+.eq-foto-add{display:grid;place-items:center;align-content:center;gap:2px;border-style:dashed;color:var(--azul2);cursor:pointer;font-size:12px;font-weight:600}
+.eq-foto-add svg{width:22px;height:22px}
+.eq-fotos.sm .eq-foto{width:52px;height:52px;border-radius:8px}
+.eq-det-cab{display:flex;gap:12px;align-items:center;margin-bottom:12px}.eq-det-cab .s{font-size:13px;color:var(--gris);margin-bottom:4px}
+.eq-det-g{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin-top:10px}
+@media (max-width:640px){.eq-det-g{grid-template-columns:1fr}}
+.eq-hist{display:grid;gap:0;border-left:2px solid var(--linea);margin-left:8px}
+.eq-h{display:flex;gap:12px;padding:10px 0 12px 16px;position:relative;align-items:flex-start;flex-wrap:wrap}
+.eq-h .grow{flex:1;min-width:220px}.eq-h .t{font-weight:600}.eq-h .s{font-size:12.5px;color:var(--gris)}
+.eq-h-p{position:absolute;left:-7px;top:15px;width:12px;height:12px;border-radius:50%;background:#C6D3E8;border:2px solid #fff}
+.eq-h.abierta .eq-h-p{background:var(--azul)}
+.eq-h-acc{display:flex;gap:6px;flex-wrap:wrap}
+.eq-aviso{background:#FFF6CC;border-color:#F0D36B;margin-bottom:14px}
+.eq-ok{width:56px;height:56px;border-radius:50%;background:#E3F6EE;color:var(--verde);display:grid;place-items:center;margin:0 auto;font-size:28px;font-weight:700}
+.eq-clau{margin:0;padding-left:20px;line-height:1.55}.eq-clau li{margin-bottom:4px}
+.eq-pad{position:relative;height:180px;border:1.5px dashed #B9CDEE;border-radius:12px;background:#fff;touch-action:none;margin-top:4px}
+.eq-pad canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.eq-pad-ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--gris2);font-size:13px;pointer-events:none}.eq-pad-ph[hidden]{display:none}
+.eq-carta .eq-ct{width:100%;border-collapse:collapse;font-family:Inter,Arial,sans-serif;font-size:12.5px;line-height:1.45;margin:6px 0 4px}
+.eq-carta .eq-ct th{text-align:left;background:#0A2A66;color:#fff;font-weight:600;padding:7px 8px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.eq-carta .eq-ct td{border-bottom:1px solid #d6d6d6;padding:8px;vertical-align:top}.eq-carta .eq-ct .r{text-align:right;white-space:nowrap}
+.eq-carta .eq-clau{font-size:14.5px;text-align:justify}
+.eq-firmas{margin-top:64px;gap:48px;flex-wrap:wrap}.eq-firmas .linea{position:relative}
+.eq-firma-img{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);max-width:240px;max-height:80px}
 .fp-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:14px;margin-top:14px}
 @media (max-width:1000px){.fp-grid{grid-template-columns:minmax(0,1fr)}}
 .fuente{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;background:#E8F0FF;color:#1D4ED8;white-space:nowrap}
@@ -824,6 +895,7 @@ async function iniciar() {
     S.autoriza = S.admin ? !!(await q(sb.rpc('pl_puede_autorizar'))) : false;
     S.supervisor = !S.admin && !!(await q(sb.rpc('pl_es_supervisor')));
     S.par = await parametros().catch(() => ({}));
+    if (S.yo) await sb.from('pl_equipo_asignaciones').select('confirmado_en').eq('empleado_id', S.yo.id).is('devuelto_en', null).then(r => { const l = r.data || []; S.nEq = l.length; S.eqPend = l.filter(a => !a.confirmado_en).length; }, () => { });
     S.susc = await q(sb.rpc('pl_mi_suscripcion')).catch(() => null);
     S.superadmin = !!S.susc?.superadmin;
     recordarEmpresa();
@@ -1458,7 +1530,7 @@ function navItems() {
   const it = [];
   const A = 'Administración', M = 'Mi cuenta';
   if (S.admin) it.push(['#/planillas', 'Planillas', ICON.planilla, A], ['#/solicitudes', 'Solicitudes', ICON.bandeja, A], ['#/empleados', 'Empleados', ICON.gente, A], ['#/formas-pago', 'Forma de pago', ICON.ajustes, A],
-    ['#/prestamos', 'Préstamos', ICON.prestamo, A], ['#/adelantos', 'Adelantos', ICON.adelanto, A], ['#/combustible', 'Combustible', ICON.moto, A], ['#/depreciacion', 'Depreciación', ICON.dep, A], ['#/pagos-aparte', 'Pagos aparte', ICON.adelanto, A], ['#/historial', 'Historial', ICON.reloj, A], ['#/dispositivos', 'Dispositivos', ICON.disp, A], ['#/ajustes', 'Ajustes', ICON.ajustes, A]);
+    ['#/prestamos', 'Préstamos', ICON.prestamo, A], ['#/adelantos', 'Adelantos', ICON.adelanto, A], ['#/combustible', 'Combustible', ICON.moto, A], ['#/depreciacion', 'Depreciación', ICON.dep, A], ['#/pagos-aparte', 'Pagos aparte', ICON.adelanto, A], ['#/historial', 'Historial', ICON.reloj, A], ['#/equipos', 'Equipos', ICON.equipo, A], ['#/dispositivos', 'Dispositivos', ICON.disp, A], ['#/ajustes', 'Ajustes', ICON.ajustes, A]);
   const marcaje = marcajeActivo();
   if (S.admin) it.splice(1, 0, ...(marcaje ? [['#/marcajes', 'Marcajes', ICON.marca, A]] : []), ['#/horarios', 'Horarios', ICON.reloj, A]);
   if (S.supervisor) it.push(['#/asistencia', 'Asistencia', ICON.planilla, 'Supervisión'], ['#/solicitudes', 'Solicitudes', ICON.bandeja, 'Supervisión'], ['#/empleados', 'Empleados', ICON.gente, 'Supervisión'], ['#/vacaciones', 'Vacaciones', ICON.sol, 'Supervisión']);
@@ -1468,6 +1540,7 @@ function navItems() {
   if (S.admin && S.susc && !S.susc.empresa?.principal) it.push(['#/suscripcion', 'Suscripción', ICON.prestamo, A]);
   if (S.superadmin) it.push(['#/plataforma', 'Plataforma', ICON.planilla, 'Dueño del servicio']);
   if (S.yo) it.push(['#/mi-tiempo', 'Mi tiempo', ICON.sol, M], ['#/mis-pagos', 'Mis pagos', ICON.yo, M], ['#/mis-solicitudes', 'Mis solicitudes', ICON.bandeja, M], ['#/mis-prestamos', 'Mis préstamos', ICON.prestamo, M]);
+  if (S.yo && S.nEq) it.push(['#/mi-equipo', 'Mi equipo', ICON.equipo, M]);
   return it;
 }
 // sección del menú a la que pertenece una ruta
@@ -1500,7 +1573,7 @@ function shell(html) {
   <div class="side-velo" id="sidevelo"></div>
   <div class="shell">
     <aside class="side" id="side"><div class="side-top"><div>${appMarca()}<div class="marca-sub" style="margin:8px 8px 20px;font-size:12px">${esc(empNombre())}</div></div><button class="side-x" id="sidex" aria-label="Cerrar menú">×</button></div>
-      <nav class="nav">${items.map(([href, t, ic, g], i) => `${(S.admin || S.supervisor) && S.yo && g !== items[i - 1]?.[3] ? `<div class="nav-g">${g}</div>` : ''}<a href="${href}" class="${on(href)}">${ic}<span>${t}</span>${href === '#/solicitudes' ? '<b class="badge hidden" data-badge></b>' : ''}</a>`).join('')}</nav>
+      <nav class="nav">${items.map(([href, t, ic, g], i) => `${(S.admin || S.supervisor) && S.yo && g !== items[i - 1]?.[3] ? `<div class="nav-g">${g}</div>` : ''}<a href="${href}" class="${on(href)}">${ic}<span>${t}</span>${href === '#/solicitudes' ? '<b class="badge hidden" data-badge></b>' : href === '#/mi-equipo' && S.eqPend ? `<b class="badge">${S.eqPend}</b>` : ''}</a>`).join('')}</nav>
       <div class="side-pie"><span>${esc(nom)}</span><button data-instalar ${promptInstalar ? '' : 'hidden'} onclick="instalarApp()">Instalar app</button><button onclick="misNotificaciones()">Notificaciones</button><button onclick="miSeguridad()">PIN y huella</button><button onclick="cambiarMiClave()">Cambiar contraseña</button><button onclick="salir()">Cerrar sesión</button></div>
     </aside>
     <main id="main">${bandaSuscripcion()}${bandaPush()}${html}</main>
@@ -1566,6 +1639,7 @@ async function ruta() {
       if (p[0] === 'liquidacion') return vLiquidacion(p[1]);
       if (p[0] === 'ajustes') return vAjustes();
       if (p[0] === 'dispositivos') return vDispositivos();
+      if (p[0] === 'equipos') return vEquipos(p[1]);
       if (p[0] === 'comp') return vComprobanteAdmin(p[1], p[2]);
       if (p[0] === 'suscripcion') return vSuscripcion();
     }
@@ -1582,6 +1656,7 @@ async function ruta() {
     if (S.yo) {
       if (p[0] === 'mis-pagos') return vMisPagos();
       if (p[0] === 'mis-prestamos') return vMisPrestamos();
+      if (p[0] === 'mi-equipo') return vMiEquipo();
       if (p[0] === 'mi-comprobante') return vMiComprobante(p[1]);
       if (p[0] === 'mi-adelanto') return vMiAdelanto();
       if (p[0] === 'mis-vacaciones') return vMisVacaciones();
@@ -2514,6 +2589,7 @@ async function vEmpleado(id) {
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:22px 0 10px"><h2>Permisos</h2><button class="btn sm pri" id="preg">Registrar permiso</button></div>
     ${perms.length ? `<div class="tscroll"><table class="t"><tbody>${perms.map(p => `<tr><td>${rangoPermiso(p)}<div class="tiny muted">${esc(p.motivo)}</div></td><td class="small">${tipoPermiso(p)}</td><td class="r">${chipEstado(p.estado)}</td></tr>`).join('')}</tbody></table></div>` : '<div class="vacio">Sin permisos</div>'}
     </div>
+    <div id="eqemp"></div>
     <h2 style="margin:22px 0 10px">Préstamos</h2>
     <div style="display:flex;justify-content:flex-end;margin:-38px 0 10px"><button class="btn sm" id="npres">${ICON.mas}Nuevo préstamo</button></div>
     ${pres.length ? `<div class="lista">${pres.map(p => itemPrestamo(p, true)).join('')}</div>` : '<div class="vacio">Sin préstamos</div>'}
@@ -2524,6 +2600,7 @@ async function vEmpleado(id) {
   if (comps.length) pagosFiltrables($('#pagos-emp', m), comps.map(conGanado), { link: c => `#/comp/${c.periodo_id}/${id}`, clave: 'pl_pagos_emp' });
   else $('#pagos-emp', m).innerHTML = '<div class="vacio">Aún sin comprobantes</div>';
   $('#edit', m).onclick = () => editarEmpleado(e);
+  seccionEquipoEmp($('#eqemp', m), e);
   $('#npres', m).onclick = () => editarPrestamo(null, id);
   $('#cons', m).onclick = () => {
     const h = hoja('Constancia de trabajo', `<form><label class="f">Dirigida a<input class="inp" name="dirigido" placeholder="A quien interese"></label>${e.recibe_comisiones ? '<label class="chk"><input type="checkbox" name="com" checked>Incluir promedio de comisiones</label>' : ''}<div class="pie"><button class="btn pri">Generar e imprimir</button></div></form>`);
@@ -2685,6 +2762,490 @@ async function detallePrestamo(p) {
     const h2 = hoja('Abono directo', `<form><p class="small muted" style="margin:0">Pago hecho fuera de planilla (en caja o depósito).</p><div class="row2"><label class="f">Fecha<input class="inp" type="date" name="fecha" value="${iso(hoyHN())}" required></label><label class="f">Monto (L)<input class="inp" type="number" step="0.01" min="0.01" max="${+p.saldo}" name="monto" required></label></div><label class="f">Nota<input class="inp" name="nota" placeholder="Ej.: pago en caja"></label><div class="pie"><button class="btn pri">Registrar abono</button></div></form>`);
     $('form', h2.el).onsubmit = async ev => { ev.preventDefault(); const x = formData(ev.target); try { await q(sb.from('pl_prestamo_pagos').insert({ prestamo_id: p.id, fecha: x.fecha, monto: +x.monto, nota: x.nota || 'Abono directo' })); h2.cerrar(); toast('Abono registrado'); ruta(); } catch (er) { toast(errMsg(er), true); } };
   };
+}
+
+/* ===================== EQUIPOS DE LA EMPRESA =====================
+   Inventario (celulares, computadoras, carros, motos…), entrega a un empleado con condición, accesorios y fotos,
+   devolución, historial y constancia. El empleado confirma en "Mi equipo" que lo recibió, con su firma en pantalla. */
+const EQ_IC = {
+  celular: ICON.disp,
+  computadora: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="11" rx="1.5"/><path d="M2 19h20M9 15l-.5 4M15 15l.5 4"/></svg>',
+  tablet: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M11 18h2"/></svg>',
+  carro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 16v-3.5l2-5.2A2 2 0 0 1 6.9 6h10.2a2 2 0 0 1 1.9 1.3l2 5.2V16"/><path d="M2.5 12.5h19M3 16h18v2H3z"/><circle cx="7" cy="15" r=".6"/><circle cx="17" cy="15" r=".6"/></svg>',
+  moto: ICON.moto,
+  otro: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg>',
+};
+ICON.equipo = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="13" height="9" rx="1.5"/><path d="M1 18h11"/><rect x="16" y="8" width="6" height="12" rx="1.5"/><path d="M18.5 17.5h1"/></svg>';
+const EQ_TIPOS = {
+  celular: { t: 'Celular', pl: 'Celulares', serie: 'IMEI', serie2: 'IMEI 2', linea: 'Número de línea', cuenta: 'Cuenta Google de la empresa', ej: 'Samsung Galaxy A15' },
+  computadora: { t: 'Computadora', pl: 'Computadoras', serie: 'Número de serie', serie2: 'Sistema', cuenta: 'Usuario de Windows', ej: 'Lenovo ThinkPad E14', ej2: 'Windows 11 Pro' },
+  tablet: { t: 'Tablet', pl: 'Tablets', serie: 'Número de serie o IMEI', serie2: 'Sistema', linea: 'Número de línea', cuenta: 'Cuenta de la empresa', ej: 'Samsung Galaxy Tab A9' },
+  carro: { t: 'Carro', pl: 'Carros', serie: 'Placa', serie2: 'VIN o chasis', km: true, ej: 'Toyota Hilux' },
+  moto: { t: 'Moto', pl: 'Motos', serie: 'Placa', serie2: 'VIN o chasis', km: true, ej: 'Honda XR150' },
+  otro: { t: 'Otro', pl: 'Otros', serie: 'Número de serie', serie2: 'Detalle', ej: 'Impresora térmica' },
+};
+const EQ_COND = { nuevo: 'Nuevo', bueno: 'Bueno', regular: 'Regular', malo: 'Malo', danado: 'Dañado', perdido: 'Perdido' };
+const EQ_COND_CHIP = { nuevo: 'ok', bueno: 'ok', regular: 'warn', malo: 'red', danado: 'red', perdido: 'red' };
+const EQ_ASIG_COLS = 'id,equipo_id,empleado_id,folio,entregado_en,condicion_entrega,accesorios_entrega,nota_entrega,km_entrega,fotos_entrega,confirmado_en,devuelto_en,condicion_devolucion,nota_devolucion,km_devolucion,fotos_devolucion,creado_en';
+const EQ_CLAUSULAS = [
+  'El equipo es propiedad de {empresa} y se me entrega solo para usarlo en mi trabajo.',
+  'Me comprometo a cuidarlo y a avisar de inmediato a la administración de cualquier daño, falla, robo o pérdida.',
+  'No agregaré cuentas personales ni instalaré aplicaciones ajenas al trabajo, y no lo prestaré a otras personas.',
+  'La empresa puede revisar, configurar, bloquear o borrar el equipo a distancia en cualquier momento.',
+  'Devolveré el equipo con sus accesorios cuando la empresa lo pida o al terminar mi relación laboral.',
+].join('\n');
+const eqClausulas = () => String(S.par?.equipo_clausulas || EQ_CLAUSULAS).split('\n').map(x => x.trim()).filter(Boolean).map(x => x.replace(/\{empresa\}/g, empNombre() || 'la empresa'));
+const eqTipo = t => EQ_TIPOS[t] || EQ_TIPOS.otro;
+const eqIdent = q => [q.serie && `${eqTipo(q.tipo).serie} ${q.serie}`, q.linea && `Línea ${q.linea}`].filter(Boolean).join(' · ');
+const iniciales = n => String(n || '').trim().split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase() || '·';
+function eqEstado(q, abierta) {
+  if (q.estado === 'baja') return '<span class="chip red">De baja</span>';
+  if (q.estado === 'reparacion') return '<span class="chip warn">En reparación</span>';
+  return abierta ? '<span class="chip">Asignado</span>' : '<span class="chip ok">Disponible</span>';
+}
+const eqEstadoK = (q, abierta) => q.estado === 'baja' ? 'baja' : q.estado === 'reparacion' ? 'reparacion' : abierta ? 'asignado' : 'disponible';
+async function eqEmpresaId() {
+  if (S._empId) return S._empId;
+  S._empId = S.susc?.empresa?.id || await q(sb.rpc('pl_empresa_actual'));
+  return S._empId;
+}
+async function eqUrls(paths) {
+  const ps = [...new Set(paths.filter(Boolean))];
+  if (!ps.length) return {};
+  try { const { data } = await sb.storage.from('pl-equipos').createSignedUrls(ps, 3600); const o = {}; (data || []).forEach(x => { if (x.signedUrl) o[x.path] = x.signedUrl; }); return o; } catch (_) { return {}; }
+}
+// Sube fotos (reducidas) a empresa/equipo/; devuelve las rutas
+async function eqSubirFotos(eqId, archivos, pref) {
+  const emp = await eqEmpresaId(); const rutas = [];
+  for (const [i, a] of [...archivos].entries()) {
+    const img = await new Promise((res, rej) => { const u = URL.createObjectURL(a); const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('No se pudo leer la foto ' + a.name)); im.src = u; });
+    const blob = await reducirImagen(img, 1280);
+    const ruta = `${emp}/${eqId}/${pref}-${Date.now()}-${i}.jpg`;
+    const up = await sb.storage.from('pl-equipos').upload(ruta, blob, { contentType: 'image/jpeg', upsert: false });
+    if (up.error) throw up.error;
+    rutas.push(ruta);
+  }
+  return rutas;
+}
+// Campo de fotos con vista previa (fotos nuevas); devuelve { el, archivos() }
+function campoFotos(etq = 'Fotos') {
+  const id = 'f' + Math.random().toString(36).slice(2, 8);
+  const html = `<div class="f eqf"><span>${etq} <span class="muted tiny" style="font-weight:400">(opcional)</span></span><div class="eq-fotos" data-fotos="${id}"><label class="eq-foto-add">${ICON.camara}<span>Agregar</span><input type="file" accept="image/*" multiple hidden></label></div></div>`;
+  let lista = [];
+  const enlazar = raiz => {
+    const box = $(`[data-fotos="${id}"]`, raiz); if (!box) return;
+    const pintar = () => {
+      $$('.eq-foto-n', box).forEach(x => x.remove());
+      lista.forEach((a, i) => { const d = document.createElement('div'); d.className = 'eq-foto eq-foto-n'; d.innerHTML = `<img src="${URL.createObjectURL(a)}" alt=""><button type="button" aria-label="Quitar foto">×</button>`; $('button', d).onclick = () => { lista.splice(i, 1); pintar(); }; box.insertBefore(d, $('.eq-foto-add', box)); });
+    };
+    $('input', box).onchange = e => { lista = lista.concat([...e.target.files]).slice(0, 8); e.target.value = ''; pintar(); };
+  };
+  return { html, enlazar, archivos: () => lista };
+}
+// Chips de una sola opción dentro de un formulario
+const opcChips = (name, opciones, val) => `<div class="eq-opc" data-opc="${name}">${Object.entries(opciones).map(([k, t]) => `<button type="button" class="achip ${k === val ? 'on' : ''}" data-v="${k}">${t}</button>`).join('')}</div><input type="hidden" name="${name}" value="${esc(val || '')}">`;
+function enlazarOpc(raiz, alCambiar) {
+  $$('[data-opc]', raiz).forEach(g => $$('button', g).forEach(b => b.onclick = () => {
+    $$('button', g).forEach(x => x.classList.toggle('on', x === b));
+    const inp = raiz.querySelector(`input[name="${g.dataset.opc}"]`); inp.value = b.dataset.v; alCambiar && alCambiar(g.dataset.opc, b.dataset.v);
+  }));
+}
+
+async function cargarEquipos() {
+  const [eqs, asigs, emps] = await Promise.all([
+    q(sb.from('pl_equipos').select('*').order('creado_en')),
+    q(sb.from('pl_equipo_asignaciones').select(EQ_ASIG_COLS).order('entregado_en', { ascending: false })),
+    q(sb.from('pl_empleados').select('id,nombre,cargo,area,activo,identidad,telefono').order('nombre'))]);
+  const empById = Object.fromEntries(emps.map(e => [e.id, e]));
+  const abiertas = Object.fromEntries(asigs.filter(a => !a.devuelto_en).map(a => [a.equipo_id, a]));
+  return { eqs, asigs, emps, empById, abiertas };
+}
+
+async function vEquipos(vista) {
+  cargando();
+  const D = await cargarEquipos();
+  const { eqs, emps, empById, abiertas } = D;
+  const vivos = eqs.filter(x => x.estado !== 'baja');
+  const nAsig = vivos.filter(x => abiertas[x.id]).length, nDisp = vivos.filter(x => !abiertas[x.id] && x.estado === 'activo').length;
+  const nPend = Object.values(abiertas).filter(a => !a.confirmado_en).length;
+  const valor = vivos.reduce((s, x) => s + (+x.valor || 0), 0);
+  const porEmp = vista === 'empleados';
+  const m = shell(`<div class="top"><div><h1>Equipos de la empresa ${ii('Registra los equipos que la empresa entrega: celulares, computadoras, carros, motos y más. Cada entrega guarda la condición, los accesorios y fotos, con su constancia. El empleado confirma en su app que lo recibió, con su firma.', 'Qué es Equipos')}</h1>
+      <div class="muted small">${vivos.length} equipo${vivos.length === 1 ? '' : 's'} · ${nAsig} asignado${nAsig === 1 ? '' : 's'} · ${nDisp} disponible${nDisp === 1 ? '' : 's'}</div></div>
+      <div class="acc"><button class="btn borde" id="clau">${ICON.doc}Cláusulas</button><button class="btn" id="entregar">${ICON.adelanto}Entregar equipo</button><button class="btn pri" id="nuevo">${ICON.mas}Nuevo equipo</button></div></div>
+    <div class="totales eq-tot"><div><div class="k">Equipos</div><div class="v">${vivos.length}</div></div><div><div class="k">Asignados</div><div class="v">${nAsig}</div></div><div><div class="k">Disponibles</div><div class="v">${nDisp}</div></div>
+      <div><div class="k">Sin firmar ${ii('Entregas que el empleado todavía no confirma en su app.', 'Sin firmar')}</div><div class="v" style="color:${nPend ? 'var(--naranja)' : 'inherit'}">${nPend}</div></div><div><div class="k">Valor del inventario</div><div class="v">${L(valor)}</div></div></div>
+    <div class="eq-barra"><div class="segm"><button data-vista="equipos" class="${porEmp ? '' : 'on'}">Por equipo</button><button data-vista="empleados" class="${porEmp ? 'on' : ''}">Por empleado</button></div>
+      <div class="buscar-x eq-buscar"><input class="inp" id="eqbus" placeholder="${porEmp ? 'Buscar empleado o equipo' : 'Buscar equipo, IMEI, placa o empleado'}" autocomplete="off"><button type="button" id="eqbusx" aria-label="Borrar búsqueda" hidden>×</button></div></div>
+    <div id="eqfil"></div>
+    <div id="eqlista"></div>`);
+  m.classList.add('ancho');
+  let tipo = '', est = '', txt = '';
+  $$('[data-vista]', m).forEach(b => b.onclick = () => location.hash = b.dataset.vista === 'empleados' ? '#/equipos/empleados' : '#/equipos');
+  const coincide = (x, t) => !t || [x.nombre, x.codigo, x.serie, x.serie2, x.linea, x.cuenta, empById[abiertas[x.id]?.empleado_id]?.nombre].some(v => String(v || '').toLowerCase().includes(t));
+  const filtros = () => {
+    const base = eqs.filter(x => coincide(x, txt));
+    const nT = k => base.filter(x => (!k || x.tipo === k) && (est === 'baja' ? x.estado === 'baja' : x.estado !== 'baja')).length;
+    const tipos = Object.keys(EQ_TIPOS).filter(k => eqs.some(x => x.tipo === k));
+    const enT = base.filter(x => !tipo || x.tipo === tipo);
+    const nE = k => enT.filter(x => eqEstadoK(x, abiertas[x.id]) === k).length;
+    $('#eqfil', m).innerHTML = porEmp ? '' : `<div class="eq-filas">${filaChips(`<button class="achip ${tipo ? '' : 'on'}" data-t="">Todos<span class="n">${nT('')}</span></button>` + tipos.map(k => `<button class="achip ${tipo === k ? 'on' : ''}" data-t="${k}">${EQ_IC[k]}${eqTipo(k).pl}<span class="n">${nT(k)}</span></button>`).join(''))}
+      ${filaChips([['', 'Todos los estados'], ['asignado', 'Asignados'], ['disponible', 'Disponibles'], ['reparacion', 'En reparación'], ['baja', 'De baja']].map(([k, t]) => `<button class="achip ${est === k ? 'on' : ''}" data-e="${k}">${t}${k ? `<span class="n">${nE(k)}</span>` : ''}</button>`).join(''))}</div>`;
+    $$('[data-t]', m).forEach(b => b.onclick = () => { tipo = b.dataset.t; pintar(); });
+    $$('[data-e]', m).forEach(b => b.onclick = () => { est = b.dataset.e; pintar(); });
+    enlazarFilaChips($('#eqfil', m));
+  };
+  let urls = {};
+  const tarjeta = x => {
+    const a = abiertas[x.id], e = a && empById[a.empleado_id], T = eqTipo(x.tipo), foto = urls[x.fotos?.[0]];
+    const datos = [x.serie && `<span><b>${T.serie}</b> ${esc(x.serie)}</span>`, x.linea && `<span><b>Línea</b> ${esc(x.linea)}</span>`, x.serie2 && !T.km && `<span><b>${T.serie2}</b> ${esc(x.serie2)}</span>`, x.anio && `<span><b>Año</b> ${x.anio}</span>`].filter(Boolean).slice(0, 3);
+    return `<div class="eq-card ${x.estado === 'baja' ? 'baja' : ''}" data-eq="${x.id}" tabindex="0">
+      <div class="eq-cab"><div class="eq-ic t-${x.tipo}">${foto ? `<img src="${esc(foto)}" alt="">` : EQ_IC[x.tipo] || EQ_IC.otro}</div>
+        <div class="eq-nom"><div class="t">${esc(x.nombre)}</div><div class="s">${T.t}${x.codigo ? ` · ${esc(x.codigo)}` : ''}${+x.valor ? ` · ${L(x.valor)}` : ''}</div></div>${eqEstado(x, a)}</div>
+      ${datos.length ? `<div class="eq-datos">${datos.join('')}</div>` : ''}
+      <div class="eq-quien">${a ? `<span class="eq-av">${esc(iniciales(e?.nombre))}</span><div class="grow"><div class="t">${esc(e?.nombre || 'Empleado')}</div><div class="s">Desde ${fc(a.entregado_en)} · ${EQ_COND[a.condicion_entrega]}</div></div>${a.confirmado_en ? '<span class="chip ok" title="Lo confirmó en su app">✓ Firmado</span>' : '<span class="chip warn">Sin firmar</span>'}`
+        : `<span class="eq-av vacio-av">—</span><div class="grow"><div class="s">${x.estado === 'baja' ? `Dado de baja${x.baja_en ? ' el ' + fc(x.baja_en) : ''}${x.baja_motivo ? ' · ' + esc(x.baja_motivo) : ''}` : x.estado === 'reparacion' ? 'En reparación' : 'Sin asignar'}</div></div>`}</div>
+      ${x.estado === 'baja' ? '' : `<div class="eq-acc">${a ? `<button class="btn sm borde" data-dev="${x.id}">Recibir devolución</button><button class="btn sm borde" data-cons="${x.id}" aria-label="Constancia de entrega">${ICON.print}Constancia</button>` : x.estado === 'activo' ? `<button class="btn sm pri" data-ent="${x.id}">${ICON.adelanto}Entregar</button>` : `<button class="btn sm borde" data-rep="${x.id}">Marcar disponible</button>`}</div>`}
+    </div>`;
+  };
+  const tarjetaEmp = (e, lista) => {
+    const val = lista.reduce((s, { x }) => s + (+x.valor || 0), 0), pend = lista.filter(({ a }) => !a.confirmado_en).length;
+    return `<div class="panel eq-emp"><div class="eq-emp-cab"><span class="eq-av g">${esc(iniciales(e.nombre))}</span><div class="grow"><div class="pe-nom">${esc(e.nombre)}</div><div class="s">${esc([e.cargo, e.area].filter(Boolean).join(' · ') || 'Sin cargo')}${e.activo ? '' : ' · <span class="chip red">Inactivo</span>'}</div></div>
+      <div style="text-align:right"><div class="num">${lista.length} equipo${lista.length === 1 ? '' : 's'}</div><div class="tiny muted">${val ? L(val) : ''}${pend ? `${val ? ' · ' : ''}<span style="color:var(--naranja)">${pend} sin firmar</span>` : ''}</div></div></div>
+      <div class="eq-emp-l">${lista.map(({ x, a }) => `<div class="eq-fila" data-eq="${x.id}"><span class="eq-ic sm t-${x.tipo}">${EQ_IC[x.tipo] || EQ_IC.otro}</span><div class="grow"><div class="t"><span>${esc(x.nombre)}</span>${a.confirmado_en ? '<span class="chip ok">✓ Firmado</span>' : '<span class="chip warn">Sin firmar</span>'}</div><div class="s">${esc(eqIdent(x) || eqTipo(x.tipo).t)} · desde ${fc(a.entregado_en)}</div></div><button class="btn sm borde" data-dev="${x.id}">Devolver</button></div>`).join('')}</div>
+      <div class="eq-acc"><button class="btn sm pri" data-entemp="${e.id}">${ICON.mas}Entregar equipo</button>${lista.length ? `<button class="btn sm borde" data-consemp="${e.id}">${ICON.print}Constancia de todo</button>` : ''}</div></div>`;
+  };
+  const pintar = () => {
+    filtros();
+    const t = txt;
+    if (porEmp) {
+      const grupos = emps.map(e => ({ e, lista: Object.values(abiertas).filter(a => a.empleado_id === e.id).map(a => ({ a, x: eqs.find(x => x.id === a.equipo_id) })).filter(z => z.x) }))
+        .filter(g => g.lista.length || g.e.activo)
+        .filter(g => !t || g.e.nombre.toLowerCase().includes(t) || g.lista.some(({ x }) => coincide(x, t)));
+      const con = grupos.filter(g => g.lista.length), sin = grupos.filter(g => !g.lista.length);
+      $('#eqlista', m).innerHTML = (con.length ? `<div class="eq-grid emp">${con.map(g => tarjetaEmp(g.e, g.lista)).join('')}</div>` : '<div class="vacio"><b>Nadie tiene equipo asignado</b>Entrega un equipo desde aquí o desde la ficha del empleado.</div>')
+        + (sin.length ? `<h3 style="margin:22px 0 10px">Sin equipo asignado <span class="chip gris">${sin.length}</span></h3><div class="eq-sin">${sin.map(g => `<button class="achip" data-entemp="${g.e.id}">${esc(corto(g.e.nombre))}<span class="n">+</span></button>`).join('')}</div>` : '');
+    } else {
+      const ver = eqs.filter(x => (!tipo || x.tipo === tipo) && coincide(x, t) && (est ? eqEstadoK(x, abiertas[x.id]) === est : x.estado !== 'baja'));
+      const ord = Object.keys(EQ_TIPOS); ver.sort((p1, p2) => ord.indexOf(p1.tipo) - ord.indexOf(p2.tipo) || p1.nombre.localeCompare(p2.nombre) || String(p1.codigo || '').localeCompare(String(p2.codigo || '')));
+      $('#eqlista', m).innerHTML = ver.length ? `<div class="eq-grid">${ver.map(tarjeta).join('')}</div>`
+        : eqs.length ? '<div class="vacio"><b>Ningún equipo con ese filtro</b>Cambia el tipo, el estado o la búsqueda.</div>'
+          : `<div class="vacio"><b>Aún no hay equipos</b>Registra los celulares, computadoras y vehículos de la empresa para llevar a quién se entregan.<div style="margin-top:12px"><button class="btn pri" data-nuevo>${ICON.mas}Registrar el primero</button></div></div>`;
+    }
+    const L2 = $('#eqlista', m);
+    $$('[data-eq]', L2).forEach(c => { const abrir = ev => { if (ev.target.closest('button')) return; detalleEquipo(c.dataset.eq, D); }; c.onclick = abrir; c.onkeydown = ev => { if (ev.key === 'Enter') abrir(ev); }; });
+    $$('[data-ent]', L2).forEach(b => b.onclick = () => entregarEquipo({ eq: eqs.find(x => x.id === b.dataset.ent), D }));
+    $$('[data-entemp]', m).forEach(b => b.onclick = () => entregarEquipo({ empId: b.dataset.entemp, D }));
+    $$('[data-dev]', L2).forEach(b => b.onclick = () => devolverEquipo(eqs.find(x => x.id === b.dataset.dev), abiertas[b.dataset.dev], D));
+    $$('[data-cons]', L2).forEach(b => b.onclick = () => verConstanciaEquipo([abiertas[b.dataset.cons]], D));
+    $$('[data-consemp]', L2).forEach(b => b.onclick = () => verConstanciaEquipo(Object.values(abiertas).filter(a => a.empleado_id === b.dataset.consemp), D));
+    $$('[data-rep]', L2).forEach(b => b.onclick = async () => { try { await q(sb.from('pl_equipos').update({ estado: 'activo' }).eq('id', b.dataset.rep)); toast('Equipo disponible'); ruta(); } catch (er) { toast(errMsg(er), true); } });
+    $('[data-nuevo]', L2) && ($('[data-nuevo]', L2).onclick = () => editarEquipo(null));
+  };
+  const bus = $('#eqbus', m), busx = $('#eqbusx', m);
+  bus.oninput = () => { txt = bus.value.trim().toLowerCase(); busx.hidden = !txt; pintar(); };
+  busx.onclick = () => { bus.value = ''; bus.dispatchEvent(new Event('input')); bus.focus(); };
+  $('#nuevo', m).onclick = () => editarEquipo(null);
+  $('#entregar', m).onclick = () => entregarEquipo({ D });
+  $('#clau', m).onclick = editarClausulas;
+  pintar();
+  eqUrls(eqs.map(x => x.fotos?.[0])).then(u => { urls = u; if (Object.keys(u).length && !porEmp) pintar(); });
+}
+
+function editarClausulas() {
+  const h = hoja('Cláusulas de la constancia', `<form>
+    <p class="small muted" style="margin:0 0 8px">Una cláusula por línea. Salen en la constancia de entrega y el empleado las ve antes de firmar. ${ii('Escribe {empresa} donde quieras que salga el nombre de tu empresa. Son un modelo: revísalas con tu asesor legal antes de usarlas.', 'Cláusulas')}</p>
+    <textarea class="inp" name="c" rows="9" style="resize:vertical;line-height:1.5">${esc(S.par?.equipo_clausulas || EQ_CLAUSULAS)}</textarea>
+    <div class="pie"><button type="button" class="btn borde" id="restab">Volver al modelo</button><button class="btn pri">Guardar cláusulas</button></div></form>`, { ancha: true });
+  $('#restab', h.el).onclick = () => { $('textarea', h.el).value = EQ_CLAUSULAS; };
+  $('form', h.el).onsubmit = async ev => {
+    ev.preventDefault(); const v = $('textarea', h.el).value.split('\n').map(x => x.trim()).filter(Boolean).join('\n');
+    if (!v) return toast('Escribe al menos una cláusula', true);
+    try {
+      const ya = await q(sb.from('pl_parametros').select('clave').eq('clave', 'equipo_clausulas'));
+      if (ya.length) await q(sb.from('pl_parametros').update({ valor: v }).eq('clave', 'equipo_clausulas'));
+      else await q(sb.from('pl_parametros').insert({ clave: 'equipo_clausulas', valor: v, descripcion: 'Cláusulas de la constancia de entrega de equipo' }));
+      S.par = { ...(S.par || {}), equipo_clausulas: v }; h.cerrar(); toast('Cláusulas guardadas');
+    } catch (er) { toast(errMsg(er), true); }
+  };
+}
+
+function editarEquipo(x, despues) {
+  const nuevo = !x;
+  x = x || { tipo: 'celular', nombre: '', estado: 'activo', fotos: [] };
+  const fotos = campoFotos('Fotos del equipo');
+  const h = hoja(nuevo ? 'Nuevo equipo' : 'Editar equipo', `<form class="eq-form">
+    <div class="f eqf"><span>Tipo</span>${opcChips('tipo', Object.fromEntries(Object.entries(EQ_TIPOS).map(([k, T]) => [k, `${EQ_IC[k]}${T.t}`])), x.tipo)}</div>
+    <div class="row2"><label class="f">Marca y modelo<input class="inp" name="nombre" value="${esc(x.nombre)}" required maxlength="120" data-ph="ej"></label><label class="f"><span>Código interno <span class="muted tiny" style="font-weight:400">(opcional)</span></span><input class="inp" name="codigo" value="${esc(x.codigo || '')}" placeholder="EQ-001"></label></div>
+    <div class="row2"><label class="f"><span data-l="serie"></span><input class="inp" name="serie" value="${esc(x.serie || '')}" autocomplete="off"></label><label class="f"><span data-l="serie2"></span><input class="inp" name="serie2" value="${esc(x.serie2 || '')}" data-ph="ej2" autocomplete="off"></label></div>
+    <div class="row2" data-solo="linea cuenta"><label class="f" data-solo="linea"><span data-l="linea"></span><input class="inp" name="linea" value="${esc(x.linea || '')}" inputmode="tel"></label><label class="f" data-solo="cuenta"><span><span data-l="cuenta"></span> ${ii('Solo el correo o usuario que tiene el equipo. Nunca guardes aquí la contraseña.', 'Cuenta de la empresa')}</span><input class="inp" name="cuenta" value="${esc(x.cuenta || '')}" autocapitalize="none" autocomplete="off"></label></div>
+    <div class="row2" data-solo="km"><label class="f">Año<input class="inp" type="number" name="anio" min="1950" max="2100" value="${x.anio || ''}"></label><label class="f">Color<input class="inp" name="color" value="${esc(x.color || '')}"></label></div>
+    <div class="row2"><label class="f"><span>Valor (L) <span class="muted tiny" style="font-weight:400">(opcional)</span></span><input class="inp" type="number" step="0.01" min="0" name="valor" value="${x.valor ?? ''}"></label><label class="f"><span>Fecha de compra <span class="muted tiny" style="font-weight:400">(opcional)</span></span><input class="inp" type="date" name="fecha_compra" value="${x.fecha_compra || ''}"></label></div>
+    <label class="f">Accesorios que van con el equipo<input class="inp" name="accesorios" value="${esc(x.accesorios || '')}" data-ph="acc"></label>
+    ${fotos.html}
+    ${x.fotos?.length ? `<div class="eq-fotos" data-ya>${x.fotos.map(p => `<div class="eq-foto" data-p="${esc(p)}"><img alt=""><button type="button" aria-label="Quitar foto">×</button></div>`).join('')}</div>` : ''}
+    <label class="f"><span>Nota <span class="muted tiny" style="font-weight:400">(opcional)</span></span><input class="inp" name="nota" value="${esc(x.nota || '')}"></label>
+    <div class="pie">${!nuevo ? '<button type="button" class="btn rojo" id="del">Eliminar</button>' : ''}<button class="btn pri">${nuevo ? 'Registrar equipo' : 'Guardar cambios'}</button></div></form>`, { ancha: true });
+  const f = $('form', h.el);
+  fotos.enlazar(h.el);
+  let quitar = [];
+  if (x.fotos?.length) {
+    eqUrls(x.fotos).then(u => $$('[data-ya] .eq-foto', h.el).forEach(d => { $('img', d).src = u[d.dataset.p] || ''; }));
+    $$('[data-ya] .eq-foto button', h.el).forEach(b => b.onclick = () => { const d = b.closest('.eq-foto'); quitar.push(d.dataset.p); d.remove(); });
+  }
+  const ajustar = t => {
+    const T = eqTipo(t);
+    $$('[data-l]', f).forEach(s => s.textContent = T[s.dataset.l] || '');
+    $$('[data-solo]', f).forEach(el => el.classList.toggle('hidden', !el.dataset.solo.split(' ').some(k => T[k])));
+    f.nombre.placeholder = 'Ej.: ' + T.ej; f.serie2.placeholder = T.ej2 ? 'Ej.: ' + T.ej2 : '';
+    f.accesorios.placeholder = T.km ? 'Ej.: casco, llave de repuesto, tarjeta de circulación' : t === 'computadora' ? 'Ej.: cargador, mouse, maletín' : 'Ej.: cargador, funda, mica';
+  };
+  enlazarOpc(f, (k, v) => k === 'tipo' && ajustar(v)); ajustar(x.tipo);
+  f.onsubmit = async ev => {
+    ev.preventDefault(); const d = formData(f), T = eqTipo(d.tipo), b = $('button.pri', f);
+    const row = { tipo: d.tipo, nombre: d.nombre.trim(), codigo: d.codigo.trim() || null, serie: d.serie.trim() || null, serie2: d.serie2.trim() || null,
+      linea: T.linea ? d.linea.trim() || null : null, cuenta: T.cuenta ? d.cuenta.trim() || null : null, anio: T.km && d.anio ? +d.anio : null, color: T.km ? d.color.trim() || null : null,
+      valor: d.valor === '' ? null : +d.valor, fecha_compra: d.fecha_compra || null, accesorios: d.accesorios.trim() || null, nota: d.nota.trim() || null };
+    b.disabled = true; b.textContent = 'Guardando…';
+    try {
+      const r = nuevo ? await q(sb.from('pl_equipos').insert(row).select().single()) : await q(sb.from('pl_equipos').update(row).eq('id', x.id).select().single());
+      const nuevas = fotos.archivos().length ? await eqSubirFotos(r.id, fotos.archivos(), 'eq') : [];
+      if (nuevas.length || quitar.length) {
+        await q(sb.from('pl_equipos').update({ fotos: (r.fotos || []).filter(p => !quitar.includes(p)).concat(nuevas) }).eq('id', r.id));
+        if (quitar.length) sb.storage.from('pl-equipos').remove(quitar).catch(() => { });
+      }
+      h.cerrar(); toast(nuevo ? 'Equipo registrado' : 'Cambios guardados');
+      despues ? despues(r) : ruta();
+    } catch (er) { b.disabled = false; b.textContent = nuevo ? 'Registrar equipo' : 'Guardar cambios'; toast(/pl_equipos_serie_uk/.test(errMsg(er)) ? `Ya hay un ${T.t.toLowerCase()} con ese ${T.serie}` : errMsg(er), true); }
+  };
+  $('#del', h.el) && ($('#del', h.el).onclick = async () => {
+    h.cerrar();
+    if (!await confirmar('Eliminar equipo', 'Se borra el equipo con todo su historial de entregas. Si solo ya no se usa, mejor dalo de baja desde su detalle.', 'Eliminar', true)) return;
+    try { await q(sb.from('pl_equipos').delete().eq('id', x.id)); if (x.fotos?.length) sb.storage.from('pl-equipos').remove(x.fotos).catch(() => { }); toast('Equipo eliminado'); ruta(); } catch (er) { toast(errMsg(er), true); }
+  });
+}
+
+async function detalleEquipo(id, D) {
+  const x = D.eqs.find(z => z.id === id); if (!x) return;
+  const T = eqTipo(x.tipo), a = D.abiertas[x.id], hist = D.asigs.filter(z => z.equipo_id === x.id);
+  const dato = (k, v) => v ? `<div class="cp-dato"><span>${k}</span><span>${v}</span></div>` : '';
+  const fotosTodas = [...(x.fotos || []), ...hist.flatMap(z => [...(z.fotos_entrega || []), ...(z.fotos_devolucion || [])])];
+  const h = hoja(x.nombre, `<div class="eq-det">
+    <div class="eq-det-cab"><span class="eq-ic lg t-${x.tipo}">${EQ_IC[x.tipo] || EQ_IC.otro}</span><div class="grow"><div class="s">${T.t}${x.codigo ? ' · ' + esc(x.codigo) : ''}</div>${eqEstado(x, a)}</div></div>
+    ${x.fotos?.length ? `<div class="eq-fotos" data-gal>${x.fotos.map(p => `<a class="eq-foto" data-p="${esc(p)}" target="_blank" rel="noopener"><img alt=""></a>`).join('')}</div>` : ''}
+    <div class="eq-det-g"><div>${dato(T.serie, esc(x.serie))}${dato(T.serie2, esc(x.serie2))}${dato('Línea', esc(x.linea))}${dato(T.cuenta || 'Cuenta', esc(x.cuenta))}${dato('Año', x.anio)}${dato('Color', esc(x.color))}</div>
+      <div>${dato('Valor', +x.valor ? L(x.valor) : '')}${dato('Compra', x.fecha_compra ? fc(x.fecha_compra) : '')}${dato('Accesorios', esc(x.accesorios))}${dato('Nota', esc(x.nota))}${x.estado === 'baja' ? dato('Baja', `${fc(x.baja_en)}${x.baja_motivo ? ' · ' + esc(x.baja_motivo) : ''}`) : ''}</div></div>
+    <h3 style="margin:18px 0 8px">Historial de entregas</h3>
+    ${hist.length ? `<div class="eq-hist">${hist.map(z => { const e = D.empById[z.empleado_id]; return `<div class="eq-h ${z.devuelto_en ? '' : 'abierta'}">
+      <div class="eq-h-p"></div><div class="grow"><div class="t">${esc(e?.nombre || 'Empleado')} <span class="tiny muted">· ${esc(z.folio)}</span></div>
+        <div class="s">Entregado ${fc(z.entregado_en)} · ${EQ_COND[z.condicion_entrega]}${z.km_entrega != null ? ` · ${N(z.km_entrega)} km` : ''}${z.confirmado_en ? ` · <span style="color:var(--verde)">firmó ${fdt(z.confirmado_en)}</span>` : z.devuelto_en ? '' : ' · <span style="color:var(--naranja)">sin firmar</span>'}</div>
+        ${z.devuelto_en ? `<div class="s">Devuelto ${fc(z.devuelto_en)} · ${EQ_COND[z.condicion_devolucion] || ''}${z.km_devolucion != null ? ` · ${N(z.km_devolucion)} km` : ''}${z.nota_devolucion ? ' · ' + esc(z.nota_devolucion) : ''}</div>` : '<div class="s"><b>Lo tiene ahora</b></div>'}
+        ${(z.fotos_entrega?.length || z.fotos_devolucion?.length) ? `<div class="eq-fotos sm">${[...(z.fotos_entrega || []), ...(z.fotos_devolucion || [])].map(p => `<a class="eq-foto" data-p="${esc(p)}" target="_blank" rel="noopener"><img alt=""></a>`).join('')}</div>` : ''}</div>
+      <div class="eq-h-acc"><button class="btn sm borde" data-c="${z.id}">${ICON.print}Entrega</button>${z.devuelto_en ? `<button class="btn sm borde" data-cd="${z.id}">${ICON.print}Devolución</button>` : ''}</div></div>`; }).join('')}</div>` : '<div class="vacio" style="padding:18px">Todavía no se ha entregado</div>'}
+    <div class="pie" style="margin-top:16px;flex-wrap:wrap">
+      ${x.estado !== 'baja' ? `<button class="btn borde" id="baja">Dar de baja</button>` : '<button class="btn borde" id="reac">Reactivar</button>'}
+      ${x.estado === 'activo' && !a ? '<button class="btn borde" id="rep">En reparación</button>' : x.estado === 'reparacion' ? '<button class="btn borde" id="disp">Marcar disponible</button>' : ''}
+      <button class="btn borde" id="edit">Editar</button>
+      ${a ? '<button class="btn pri" id="dev">Recibir devolución</button>' : x.estado === 'activo' ? `<button class="btn pri" id="ent">${ICON.adelanto}Entregar</button>` : ''}</div></div>`, { ancha: true });
+  eqUrls(fotosTodas).then(u => $$('.eq-foto[data-p]', h.el).forEach(el => { const s = u[el.dataset.p]; if (s) { $('img', el).src = s; el.href = s; } }));
+  const cambiar = async (row, msg) => { try { await q(sb.from('pl_equipos').update(row).eq('id', x.id)); h.cerrar(); toast(msg); ruta(); } catch (er) { toast(errMsg(er), true); } };
+  $('#edit', h.el).onclick = () => { h.cerrar(); editarEquipo(x); };
+  $('#ent', h.el) && ($('#ent', h.el).onclick = () => { h.cerrar(); entregarEquipo({ eq: x, D }); });
+  $('#dev', h.el) && ($('#dev', h.el).onclick = () => { h.cerrar(); devolverEquipo(x, a, D); });
+  $('#rep', h.el) && ($('#rep', h.el).onclick = () => cambiar({ estado: 'reparacion' }, 'Equipo en reparación'));
+  $('#disp', h.el) && ($('#disp', h.el).onclick = () => cambiar({ estado: 'activo' }, 'Equipo disponible'));
+  $('#reac', h.el) && ($('#reac', h.el).onclick = () => cambiar({ estado: 'activo', baja_en: null, baja_motivo: null }, 'Equipo reactivado'));
+  $('#baja', h.el) && ($('#baja', h.el).onclick = () => {
+    if (a) return toast('Primero registra la devolución de ' + corto(D.empById[a.empleado_id]?.nombre || 'quien lo tiene'), true);
+    h.cerrar();
+    const h2 = hoja(`Dar de baja · ${x.nombre}`, `<form><label class="f">Fecha<input class="inp" type="date" name="fecha" value="${iso(hoyHN())}" required></label>
+      <label class="f">Motivo<input class="inp" name="motivo" required placeholder="Ej.: pantalla dañada sin reparación, vendido, robado"></label>
+      <p class="small muted" style="margin:0">Deja de contar en el inventario y ya no se puede entregar. Su historial se conserva.</p>
+      <div class="pie"><button class="btn rojo">Dar de baja</button></div></form>`);
+    $('form', h2.el).onsubmit = async ev => { ev.preventDefault(); const d = formData(ev.target); try { await q(sb.from('pl_equipos').update({ estado: 'baja', baja_en: d.fecha, baja_motivo: d.motivo.trim() }).eq('id', x.id)); h2.cerrar(); toast('Equipo dado de baja'); ruta(); } catch (er) { toast(errMsg(er), true); } };
+  });
+  $$('[data-c]', h.el).forEach(b => b.onclick = () => verConstanciaEquipo([hist.find(z => z.id === b.dataset.c)], D));
+  $$('[data-cd]', h.el).forEach(b => b.onclick = () => verConstanciaEquipo([hist.find(z => z.id === b.dataset.cd)], D, 'devolucion'));
+}
+
+async function entregarEquipo({ eq, empId, D, despues }) {
+  D = D || await cargarEquipos();
+  const disp = D.eqs.filter(x => x.estado === 'activo' && !D.abiertas[x.id]);
+  if (!eq && !disp.length) return toast(D.eqs.length ? 'No hay equipos disponibles: todos están asignados, en reparación o de baja' : 'Primero registra un equipo', true);
+  const emps = D.emps.filter(e => e.activo);
+  const fotos = campoFotos('Fotos de cómo se entrega');
+  const opEq = disp.length ? Object.keys(EQ_TIPOS).filter(k => disp.some(x => x.tipo === k)).map(k => `<optgroup label="${eqTipo(k).pl}">${disp.filter(x => x.tipo === k).map(x => `<option value="${x.id}">${esc(x.nombre)}${x.serie ? ' · ' + esc(x.serie) : ''}${x.codigo ? ' · ' + esc(x.codigo) : ''}</option>`).join('')}</optgroup>`).join('') : '';
+  const h = hoja(eq ? `Entregar · ${eq.nombre}` : 'Entregar equipo', `<form class="eq-form">
+    ${eq ? `<div class="eq-sel"><span class="eq-ic t-${eq.tipo}">${EQ_IC[eq.tipo]}</span><div><div class="t">${esc(eq.nombre)}</div><div class="s">${esc(eqIdent(eq) || eqTipo(eq.tipo).t)}</div></div></div><input type="hidden" name="equipo" value="${eq.id}">`
+      : `<label class="f">Equipo<select class="inp" name="equipo" required><option value="">Elegir…</option>${opEq}</select></label>`}
+    <div class="row2"><label class="f">Empleado<select class="inp" name="emp" required><option value="">Elegir…</option>${emps.map(e => `<option value="${e.id}" ${e.id === empId ? 'selected' : ''}>${esc(e.nombre)}</option>`).join('')}</select></label>
+      <label class="f">Fecha de entrega<input class="inp" type="date" name="fecha" value="${iso(hoyHN())}" max="${iso(hoyHN())}" required></label></div>
+    <div class="f eqf"><span>Condición</span>${opcChips('condicion', { nuevo: 'Nuevo', bueno: 'Bueno', regular: 'Regular', malo: 'Malo' }, 'bueno')}</div>
+    <div class="row2"><label class="f">Accesorios que se entregan<input class="inp" name="accesorios" placeholder="Ej.: cargador y funda"></label><label class="f" data-km>Kilometraje<input class="inp" type="number" step="1" min="0" name="km" placeholder="Ej.: 15200"></label></div>
+    ${fotos.html}
+    <label class="f"><span>Nota <span class="muted tiny" style="font-weight:400">(opcional)</span></span><input class="inp" name="nota" placeholder="Ej.: con chip de la empresa, pantalla con mica"></label>
+    <div class="pie"><button class="btn pri">${ICON.adelanto}Registrar entrega</button></div></form>`, { ancha: true });
+  const f = $('form', h.el);
+  fotos.enlazar(h.el); enlazarOpc(f);
+  const alEquipo = () => { const x = eq || D.eqs.find(z => z.id === f.equipo.value); $('[data-km]', f).classList.toggle('hidden', !(x && eqTipo(x.tipo).km)); if (x && !f.accesorios.dataset.tocado) f.accesorios.value = x.accesorios || ''; };
+  f.accesorios.oninput = () => { f.accesorios.dataset.tocado = '1'; };
+  if (!eq) f.equipo.onchange = alEquipo; alEquipo();
+  f.onsubmit = async ev => {
+    ev.preventDefault(); const d = formData(f), b = $('button.pri', f), x = eq || D.eqs.find(z => z.id === d.equipo);
+    b.disabled = true; b.textContent = 'Guardando…';
+    try {
+      const rutas = fotos.archivos().length ? await eqSubirFotos(x.id, fotos.archivos(), 'ent') : [];
+      const idA = await q(sb.rpc('pl_equipo_entregar', { p_equipo: x.id, p_emp: d.emp, p_fecha: d.fecha, p_condicion: d.condicion, p_accesorios: d.accesorios.trim() || null, p_nota: d.nota.trim() || null, p_km: d.km === '' ? null : +d.km, p_fotos: rutas }));
+      h.cerrar();
+      const a = await q(sb.from('pl_equipo_asignaciones').select(EQ_ASIG_COLS).eq('id', idA).single());
+      const e = D.empById[d.emp];
+      const h2 = hoja('Entrega registrada', `<div style="text-align:center;padding:4px 0 8px"><div class="eq-ok">✓</div><h3 style="margin:8px 0 4px">${esc(x.nombre)} → ${esc(corto(e?.nombre))}</h3><div class="small muted">Folio ${esc(a.folio)} · ${fc(a.entregado_en)}</div>
+        <p class="small" style="margin:14px 0 0">${esc(corto(e?.nombre))} lo confirma con su firma en <b>Mi equipo</b>, en su app. ${ii('Mientras no lo confirme, la entrega sale como "Sin firmar". También puedes imprimir la constancia para que la firme en papel.', 'Confirmación del empleado')}</p></div>
+        <div class="pie"><button class="btn borde" data-listo>Listo</button><button class="btn pri" data-imp>${ICON.print}Ver constancia</button></div>`);
+      $('[data-listo]', h2.el).onclick = () => h2.cerrar();
+      $('[data-imp]', h2.el).onclick = () => { h2.cerrar(); verConstanciaEquipo([a], { ...D, eqs: D.eqs.map(z => z.id === x.id ? x : z) }); };
+      despues ? despues() : ruta();
+    } catch (er) { b.disabled = false; b.innerHTML = `${ICON.adelanto}Registrar entrega`; toast(errMsg(er), true); }
+  };
+}
+
+function devolverEquipo(x, a, D, despues) {
+  if (!x || !a) return;
+  const e = D.empById[a.empleado_id], T = eqTipo(x.tipo);
+  const fotos = campoFotos('Fotos de cómo se devuelve');
+  const h = hoja(`Recibir devolución · ${x.nombre}`, `<form class="eq-form">
+    <div class="eq-sel"><span class="eq-ic t-${x.tipo}">${EQ_IC[x.tipo]}</span><div><div class="t">${esc(e?.nombre || '')}</div><div class="s">Lo tiene desde ${fc(a.entregado_en)} · entregado ${EQ_COND[a.condicion_entrega].toLowerCase()}${a.accesorios_entrega ? ' · con ' + esc(a.accesorios_entrega) : ''}</div></div></div>
+    <div class="row2"><label class="f">Fecha de devolución<input class="inp" type="date" name="fecha" value="${iso(hoyHN())}" min="${a.entregado_en}" required></label>${T.km ? `<label class="f">Kilometraje<input class="inp" type="number" step="1" min="${a.km_entrega || 0}" name="km" placeholder="${a.km_entrega != null ? 'Entregado con ' + N(a.km_entrega) : ''}"></label>` : '<div></div>'}</div>
+    <div class="f eqf"><span>Condición en que lo devuelve</span>${opcChips('condicion', { bueno: 'Bueno', regular: 'Regular', malo: 'Malo', danado: 'Dañado', perdido: 'Perdido' }, 'bueno')}</div>
+    <div class="f" data-queda><span>Cómo queda el equipo</span>${opcChips('queda', { activo: 'Disponible', reparacion: 'En reparación', baja: 'De baja' }, 'activo')}</div>
+    ${fotos.html}
+    <label class="f"><span>Nota <span class="muted tiny" style="font-weight:400">(opcional)</span></span><input class="inp" name="nota" placeholder="Ej.: devolvió sin cargador; pantalla rayada"></label>
+    <div class="pie"><button class="btn pri">Registrar devolución</button></div></form>`, { ancha: true });
+  const f = $('form', h.el);
+  fotos.enlazar(h.el);
+  enlazarOpc(f, (k, v) => { if (k === 'condicion') { $('[data-queda]', f).classList.toggle('hidden', v === 'perdido'); if (['malo', 'danado'].includes(v) && f.queda.value === 'activo') $('[data-opc="queda"] [data-v="reparacion"]', f).click(); } });
+  f.onsubmit = async ev => {
+    ev.preventDefault(); const d = formData(f), b = $('button.pri', f);
+    b.disabled = true; b.textContent = 'Guardando…';
+    try {
+      const rutas = fotos.archivos().length ? await eqSubirFotos(x.id, fotos.archivos(), 'dev') : [];
+      await q(sb.rpc('pl_equipo_devolver', { p_asig: a.id, p_fecha: d.fecha, p_condicion: d.condicion, p_nota: d.nota.trim() || null, p_km: d.km ? +d.km : null, p_fotos: rutas, p_queda: d.queda }));
+      h.cerrar(); toast(`Devolución registrada${d.condicion === 'perdido' ? ' · equipo dado de baja' : ''}`);
+      despues ? despues() : ruta();
+    } catch (er) { b.disabled = false; b.textContent = 'Registrar devolución'; toast(errMsg(er), true); }
+  };
+}
+
+// Constancia de entrega (o devolución) de uno o varios equipos del mismo empleado
+function htmlConstanciaEquipo({ asigs, eqs, emp, tipo = 'entrega' }) {
+  const P = S.par || {}, empresa = P.empresa_nombre || empNombre() || 'La empresa', dev = tipo === 'devolucion';
+  const fecha = dev ? asigs.map(a => a.devuelto_en).sort().pop() : asigs.map(a => a.entregado_en).sort().pop();
+  const f = pf(fecha) || hoyHN(), ciudad = (P.empresa_ciudad || '').trim();
+  const contacto = [P.empresa_direccion, P.empresa_telefono ? 'Tel. ' + P.empresa_telefono : ''].filter(Boolean).map(esc);
+  const firmada = !dev && asigs.every(a => a.confirmado_en && a.firma) ? asigs[0] : null;
+  const filas = asigs.map(a => { const x = eqs.find(z => z.id === a.equipo_id) || {}; const T = eqTipo(x.tipo);
+    return `<tr><td><b>${esc(x.nombre || '')}</b><div class="tiny">${T.t}${x.codigo ? ' · ' + esc(x.codigo) : ''}${x.color ? ' · ' + esc(x.color) : ''}${x.anio ? ' · ' + x.anio : ''}</div></td>
+      <td>${[x.serie && `${T.serie}: ${esc(x.serie)}`, x.serie2 && `${T.serie2}: ${esc(x.serie2)}`, x.linea && `Línea: ${esc(x.linea)}`, x.cuenta && `${T.cuenta || 'Cuenta'}: ${esc(x.cuenta)}`].filter(Boolean).join('<br>') || '—'}</td>
+      <td>${dev ? (EQ_COND[a.condicion_devolucion] || '') : EQ_COND[a.condicion_entrega]}${(dev ? a.km_devolucion : a.km_entrega) != null ? `<br>${N(dev ? a.km_devolucion : a.km_entrega)} km` : ''}</td>
+      <td>${esc((dev ? '' : a.accesorios_entrega) || (dev ? a.nota_devolucion : a.nota_entrega) || '—')}</td><td class="r">${+x.valor ? L(x.valor) : '—'}</td></tr>`; }).join('');
+  const folios = asigs.map(a => a.folio).join(', ');
+  return `<article class="carta eq-carta">
+    <header class="carta-mem">${marcaDoc()}<div class="carta-emp"><b>${esc(empresa)}</b>${P.empresa_rtn ? `RTN ${esc(P.empresa_rtn)}<br>` : ''}${contacto.join('<br>')}</div></header>
+    <div class="carta-meta"><span>Folio N.º <b>${esc(folios)}</b></span><span>${esc(ciudad || 'Honduras')}, ${fechaLarga(iso(f))}</span></div>
+    <h1>${dev ? 'CONSTANCIA DE DEVOLUCIÓN DE EQUIPO' : 'CONSTANCIA DE ENTREGA DE EQUIPO'}</h1>
+    <p>${dev ? `La administración de <b>${esc(empresa.toUpperCase())}</b> hace constar que <b>${esc(String(emp?.nombre || '').toUpperCase())}</b>${emp?.identidad ? `, con DNI N.º <b>${esc(emp.identidad)}</b>,` : ''} devolvió en esta fecha el equipo de trabajo que se detalla, en la condición indicada:`
+      : `La administración de <b>${esc(empresa.toUpperCase())}</b> entrega a <b>${esc(String(emp?.nombre || '').toUpperCase())}</b>${emp?.identidad ? `, con DNI N.º <b>${esc(emp.identidad)}</b>` : ''}${emp?.cargo ? `, que labora como <b>${esc(emp.cargo)}</b>` : ''}, el siguiente equipo de trabajo, propiedad de la empresa:`}</p>
+    <table class="eq-ct"><thead><tr><th>Equipo</th><th>Identificación</th><th>Condición</th><th>${dev ? 'Observaciones' : 'Accesorios'}</th><th class="r">Valor</th></tr></thead><tbody>${filas}</tbody></table>
+    ${dev ? '' : `<p style="margin-top:18px">Al recibirlo, el empleado acepta lo siguiente:</p><ol class="eq-clau">${eqClausulas().map(c => `<li>${esc(c)}</li>`).join('')}</ol>`}
+    <div class="carta-firma eq-firmas"><div class="linea"><b>${esc(P.firma_nombre || '')}</b><span>${dev ? 'Recibido por' : 'Entregado por'}${P.firma_cargo ? ' · ' + esc(P.firma_cargo) : ''}</span><span>${esc(empresa)}</span></div>
+      <div class="linea">${firmada ? `<img class="eq-firma-img" src="${esc(firmada.firma)}" alt="Firma">` : ''}<b>${esc(emp?.nombre || '')}</b><span>${dev ? 'Entregué' : 'Recibí conforme'}</span>${firmada ? `<span class="tiny">Firmado digitalmente el ${fdt(firmada.confirmado_en)}</span>` : ''}</div></div>
+    <footer class="carta-pie"><span>Folio ${esc(folios)} · ${dev ? 'Devolución' : 'Entrega'} del ${fechaLarga(iso(f))}</span><span>Generada con Mi Planilla</span></footer>
+  </article>`;
+}
+async function verConstanciaEquipo(asigs, D, tipo = 'entrega') {
+  asigs = asigs.filter(Boolean); if (!asigs.length) return;
+  // la firma no viene en la lista (pesa); se trae solo para la constancia
+  try { const fs = await q(sb.from('pl_equipo_asignaciones').select('id,firma,confirmado_en').in('id', asigs.map(a => a.id))); asigs = asigs.map(a => ({ ...a, ...(fs.find(z => z.id === a.id) || {}) })); } catch (_) { }
+  const emp = D.empById?.[asigs[0].empleado_id] || D.emp;
+  const html = htmlConstanciaEquipo({ asigs, eqs: D.eqs, emp, tipo });
+  const h = hoja(tipo === 'devolucion' ? 'Constancia de devolución' : 'Constancia de entrega', `<div style="display:flex;justify-content:flex-end;gap:8px;margin-bottom:10px;flex-wrap:wrap"><button class="btn borde" data-img>${ICON.doc}Imagen</button><button class="btn pri" data-pdf>${ICON.print}Imprimir o PDF</button></div><div style="overflow-x:auto">${html}</div>`, { ancha: true });
+  $('[data-pdf]', h.el).onclick = () => { $('#imprimir').innerHTML = html; setTimeout(() => window.print(), 60); };
+  $('[data-img]', h.el).onclick = () => exportarImagen($('.carta', h.el), `constancia-${asigs[0].folio}`, '#fff');
+}
+
+// Ficha del empleado: equipo que tiene
+async function seccionEquipoEmp(cont, e) {
+  let asigs, eqs;
+  try {
+    asigs = await q(sb.from('pl_equipo_asignaciones').select(EQ_ASIG_COLS).eq('empleado_id', e.id).order('entregado_en', { ascending: false }));
+    eqs = asigs.length ? await q(sb.from('pl_equipos').select('*').in('id', [...new Set(asigs.map(a => a.equipo_id))])) : [];
+  } catch (_) { cont.innerHTML = ''; return; }
+  const abiertas = asigs.filter(a => !a.devuelto_en), pasadas = asigs.length - abiertas.length;
+  const D = { eqs, asigs, emps: [e], empById: { [e.id]: e }, abiertas: Object.fromEntries(abiertas.map(a => [a.equipo_id, a])) };
+  cont.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:22px 0 10px;flex-wrap:wrap"><h2>Equipo asignado</h2><div style="display:flex;gap:6px;flex-wrap:wrap">${abiertas.length ? `<button class="btn sm" data-cons>${ICON.print}Constancia</button>` : ''}<button class="btn sm pri" data-ent>${ICON.mas}Entregar equipo</button></div></div>
+    ${abiertas.length ? `<div class="eq-emp-l panel" style="padding:6px 14px">${abiertas.map(a => { const x = eqs.find(z => z.id === a.equipo_id) || {}; return `<div class="eq-fila" data-eq="${x.id}"><span class="eq-ic sm t-${x.tipo}">${EQ_IC[x.tipo] || EQ_IC.otro}</span><div class="grow"><div class="t"><span>${esc(x.nombre || '')}</span>${a.confirmado_en ? '<span class="chip ok">✓ Firmado</span>' : '<span class="chip warn">Sin firmar</span>'}</div><div class="s">${esc(eqIdent(x) || eqTipo(x.tipo).t)} · desde ${fc(a.entregado_en)} · ${EQ_COND[a.condicion_entrega]}</div></div><button class="btn sm borde" data-dev="${a.id}">Devolver</button></div>`; }).join('')}</div>`
+      : '<div class="vacio" style="padding:18px">No tiene equipo asignado</div>'}
+    ${pasadas ? `<div class="tiny muted" style="margin-top:6px">${pasadas} equipo${pasadas === 1 ? '' : 's'} devuelto${pasadas === 1 ? '' : 's'} antes · <a href="#/equipos">ver en Equipos</a></div>` : ''}`;
+  const rec = () => vEmpleado(e.id);
+  $('[data-ent]', cont).onclick = async () => entregarEquipo({ empId: e.id, despues: rec });
+  $('[data-cons]', cont) && ($('[data-cons]', cont).onclick = () => verConstanciaEquipo(abiertas, D));
+  $$('[data-dev]', cont).forEach(b => b.onclick = () => { const a = abiertas.find(z => z.id === b.dataset.dev); devolverEquipo(eqs.find(z => z.id === a.equipo_id), a, D, rec); });
+  $$('.eq-fila[data-eq]', cont).forEach(c => c.onclick = ev => { if (ev.target.closest('button')) return; cargarEquipos().then(D2 => detalleEquipo(c.dataset.eq, D2)); });
+}
+
+/* ---------- empleado: Mi equipo ---------- */
+async function vMiEquipo() {
+  cargando();
+  const asigs = await q(sb.from('pl_equipo_asignaciones').select(EQ_ASIG_COLS).eq('empleado_id', S.yo.id).order('entregado_en', { ascending: false }));
+  const eqs = asigs.length ? await q(sb.from('pl_equipos').select('id,tipo,nombre,codigo,serie,serie2,linea,cuenta,anio,color,valor,accesorios').in('id', [...new Set(asigs.map(a => a.equipo_id))])) : [];
+  const ab = asigs.filter(a => !a.devuelto_en), dev = asigs.filter(a => a.devuelto_en), pend = ab.filter(a => !a.confirmado_en);
+  S.eqPend = pend.length; S.nEq = ab.length;
+  const D = { eqs, emp: S.yo, empById: { [S.yo.id]: S.yo } };
+  const m = shell(`<div class="top"><div><h1>Mi equipo</h1><div class="muted small">${ab.length ? `${ab.length} equipo${ab.length === 1 ? '' : 's'} de la empresa a tu cargo` : 'No tienes equipo de la empresa a tu cargo'}</div></div></div>
+    ${pend.length ? `<div class="panel eq-aviso"><b>Confirma que recibiste ${pend.length === 1 ? 'tu equipo' : `tus ${pend.length} equipos`}</b><div class="small">Revisa los datos y firma en la pantalla.</div></div>` : ''}
+    ${ab.length ? `<div class="eq-grid">${ab.map(a => { const x = eqs.find(z => z.id === a.equipo_id) || {}, T = eqTipo(x.tipo); return `<div class="eq-card">
+      <div class="eq-cab"><div class="eq-ic t-${x.tipo}">${EQ_IC[x.tipo] || EQ_IC.otro}</div><div class="eq-nom"><div class="t">${esc(x.nombre || '')}</div><div class="s">${T.t}${x.codigo ? ' · ' + esc(x.codigo) : ''}</div></div>${a.confirmado_en ? '<span class="chip ok">✓ Firmado</span>' : '<span class="chip warn">Por confirmar</span>'}</div>
+      <div class="eq-datos">${[x.serie && `<span><b>${T.serie}</b> ${esc(x.serie)}</span>`, x.linea && `<span><b>Línea</b> ${esc(x.linea)}</span>`, x.cuenta && `<span><b>Cuenta</b> ${esc(x.cuenta)}</span>`].filter(Boolean).join('')}</div>
+      <div class="eq-quien"><div class="grow"><div class="s">Recibido el ${fc(a.entregado_en)} · ${EQ_COND[a.condicion_entrega]}${a.accesorios_entrega ? ` · con ${esc(a.accesorios_entrega)}` : ''}</div></div></div>
+      <div class="eq-acc">${a.confirmado_en ? `<span class="tiny muted grow">Firmaste el ${fdt(a.confirmado_en)}</span><button class="btn sm borde" data-c="${a.id}">${ICON.print}Constancia</button>` : `<button class="btn sm pri" data-firmar="${a.id}">Confirmar y firmar</button>`}</div></div>`; }).join('')}</div>`
+      : '<div class="vacio"><b>Sin equipo asignado</b>Cuando la empresa te entregue un celular, computadora o vehículo, aparecerá aquí.</div>'}
+    ${dev.length ? `<h3 style="margin:22px 0 10px">Devueltos</h3><div class="lista">${dev.map(a => { const x = eqs.find(z => z.id === a.equipo_id) || {}; return `<div class="item" style="cursor:default"><span class="eq-ic sm t-${x.tipo}">${EQ_IC[x.tipo] || EQ_IC.otro}</span><div class="grow"><div class="t">${esc(x.nombre || '')}</div><div class="s">Del ${fc(a.entregado_en)} al ${fc(a.devuelto_en)}</div></div></div>`; }).join('')}</div>` : ''}`);
+  m.classList.add('ancho');
+  $$('[data-c]', m).forEach(b => b.onclick = () => verConstanciaEquipo([ab.find(a => a.id === b.dataset.c)], D));
+  $$('[data-firmar]', m).forEach(b => b.onclick = () => firmarEquipo(ab.find(a => a.id === b.dataset.firmar), eqs));
+}
+function firmarEquipo(a, eqs) {
+  const x = eqs.find(z => z.id === a.equipo_id) || {};
+  const h = hoja('Confirmar que lo recibí', `<div class="eq-sel"><span class="eq-ic t-${x.tipo}">${EQ_IC[x.tipo] || EQ_IC.otro}</span><div><div class="t">${esc(x.nombre || '')}</div><div class="s">${esc(eqIdent(x) || eqTipo(x.tipo).t)} · ${EQ_COND[a.condicion_entrega]}${a.accesorios_entrega ? ' · con ' + esc(a.accesorios_entrega) : ''}</div></div></div>
+    <div class="small" style="margin:12px 0 6px"><b>Al confirmar aceptas:</b></div><ol class="eq-clau small">${eqClausulas().map(c => `<li>${esc(c)}</li>`).join('')}</ol>
+    <div class="f eqf" style="margin-top:12px"><span>Tu firma</span><div class="eq-pad"><canvas></canvas><span class="eq-pad-ph">Firma aquí con el dedo o el mouse</span></div></div>
+    <div class="pie"><button class="btn borde" data-borrar>Borrar</button><button class="btn pri" data-ok disabled>Confirmar recibido</button></div>`, { ancha: true });
+  const cv = $('canvas', h.el), ctx = cv.getContext('2d'), ok = $('[data-ok]', h.el), ph = $('.eq-pad-ph', h.el);
+  let trazos = 0, dib = false, ult = null;
+  const medir = () => { const r = cv.getBoundingClientRect(), k = Math.min(2, window.devicePixelRatio || 1); cv.width = r.width * k; cv.height = r.height * k; ctx.setTransform(k, 0, 0, k, 0, 0); ctx.lineWidth = 2.4; ctx.lineCap = ctx.lineJoin = 'round'; ctx.strokeStyle = '#0A2A66'; };
+  setTimeout(medir, 30);
+  const pt = ev => { const r = cv.getBoundingClientRect(); return [ev.clientX - r.left, ev.clientY - r.top]; };
+  cv.onpointerdown = ev => { dib = true; ult = pt(ev); cv.setPointerCapture(ev.pointerId); ph.hidden = true; };
+  cv.onpointermove = ev => { if (!dib) return; const p = pt(ev); ctx.beginPath(); ctx.moveTo(...ult); ctx.lineTo(...p); ctx.stroke(); ult = p; trazos++; if (trazos > 8) ok.disabled = false; };
+  cv.onpointerup = cv.onpointercancel = () => { dib = false; };
+  $('[data-borrar]', h.el).onclick = () => { ctx.clearRect(0, 0, cv.width, cv.height); trazos = 0; ok.disabled = true; ph.hidden = false; };
+  ok.onclick = async () => {
+    // se guarda a 600 px de ancho como máximo, en PNG
+    const k = Math.min(1, 600 / cv.width), c2 = document.createElement('canvas'); c2.width = Math.round(cv.width * k); c2.height = Math.round(cv.height * k);
+    c2.getContext('2d').drawImage(cv, 0, 0, c2.width, c2.height);
+    ok.disabled = true; ok.textContent = 'Guardando…';
+    try { await q(sb.rpc('pl_equipo_confirmar', { p_asig: a.id, p_firma: c2.toDataURL('image/png') })); h.cerrar(); toast('Listo, confirmaste que lo recibiste'); vMiEquipo(); }
+    catch (er) { ok.disabled = false; ok.textContent = 'Confirmar recibido'; toast(errMsg(er), true); }
+  };
+}
+// Al dar de baja a un empleado: avisa qué equipos tiene todavía
+async function avisoEquiposBaja(cont, empId) {
+  try {
+    const ab = await q(sb.from('pl_equipo_asignaciones').select('id,equipo_id').eq('empleado_id', empId).is('devuelto_en', null));
+    if (!ab.length) return;
+    const eqs = await q(sb.from('pl_equipos').select('id,nombre').in('id', ab.map(a => a.equipo_id)));
+    cont.innerHTML = `<div class="panel small" style="background:#FDECEC;border-color:#F3B4B4;margin:0"><b>Tiene ${ab.length} equipo${ab.length === 1 ? '' : 's'} de la empresa:</b> ${eqs.map(x => esc(x.nombre)).join(', ')}. Registra la devolución desde su ficha o en <a href="#/equipos/empleados">Equipos</a>.</div>`;
+  } catch (_) { }
 }
 
 /* ===================== ADELANTOS ===================== */
@@ -5389,7 +5950,7 @@ async function vCombustible(perId) {
 }
 
 /* ===================== ADMIN: historial ===================== */
-const TABLAS = { pl_empleados: 'Empleado', pl_periodos: 'Planilla', pl_asistencia: 'Asistencia', pl_adelantos: 'Adelanto', pl_prestamos: 'Préstamo', pl_prestamo_pagos: 'Abono a préstamo', pl_movimientos: 'Línea de planilla', pl_comprobantes: 'Comprobante', pl_vacaciones: 'Vacaciones', pl_odometro: 'Odómetro', pl_odometro_cambios: 'Cambio de odómetro', pl_parametros: 'Ajuste', pl_admins: 'Administrador', pl_conceptos: 'Concepto', pl_supervisores: 'Supervisor', pl_plantillas: 'Plantilla de cálculo', pl_permisos: 'Permiso', pl_horas_extra: 'Horas extra', pl_constancias: 'Constancia', pl_marcajes: 'Marcaje', pl_horarios: 'Horario', pl_horario_plantillas: 'Plantilla de horario', pl_pagos_extra: 'Pago aparte (combustible, depreciación u otro)', pl_constancia_solicitudes: 'Solicitud de constancia' };
+const TABLAS = { pl_empleados: 'Empleado', pl_periodos: 'Planilla', pl_asistencia: 'Asistencia', pl_adelantos: 'Adelanto', pl_prestamos: 'Préstamo', pl_prestamo_pagos: 'Abono a préstamo', pl_movimientos: 'Línea de planilla', pl_comprobantes: 'Comprobante', pl_vacaciones: 'Vacaciones', pl_odometro: 'Odómetro', pl_odometro_cambios: 'Cambio de odómetro', pl_parametros: 'Ajuste', pl_admins: 'Administrador', pl_conceptos: 'Concepto', pl_supervisores: 'Supervisor', pl_plantillas: 'Plantilla de cálculo', pl_permisos: 'Permiso', pl_horas_extra: 'Horas extra', pl_constancias: 'Constancia', pl_equipos: 'Equipo', pl_equipo_asignaciones: 'Entrega de equipo', pl_marcajes: 'Marcaje', pl_horarios: 'Horario', pl_horario_plantillas: 'Plantilla de horario', pl_pagos_extra: 'Pago aparte (combustible, depreciación u otro)', pl_constancia_solicitudes: 'Solicitud de constancia' };
 const OMITIR = ['actualizado_en', 'generado_en', 'datos', 'creado_en'];
 async function vHistorial() {
   cargando();
@@ -5421,8 +5982,10 @@ function darBaja(e, despues) {
     <label class="f">Nota (opcional)<input class="inp" name="nota" placeholder="Ej.: entregó carta de renuncia el 25/09"></label>
     ${e.user_id ? '<label class="chk"><input type="checkbox" name="acceso">Quitarle también el acceso a la app</label><p class="tiny muted" style="margin:-6px 0 0">Si lo dejas, podrá seguir viendo sus comprobantes y su liquidación.</p>' : ''}
     <div class="panel small" style="background:#FFF6CC;border-color:#F0D36B;margin:0">Al darlo de baja:<ul style="margin:6px 0 0;padding-left:18px;line-height:1.6"><li>Queda inactivo y ya no entra en planillas que empiezan después de esa fecha.</li><li>En la planilla abierta, los días después de la baja quedan como “no laboraba” (no se pagan).</li><li>Se cancelan sus solicitudes pendientes y se quitan sus horarios futuros.</li><li>Sus préstamos con saldo quedan pendientes para la liquidación.</li></ul></div>
+    <div data-eqbaja></div>
     <div class="pie"><button class="btn rojo">Dar de baja</button></div></form>`);
   const f = $('form', h.el);
+  avisoEquiposBaja($('[data-eqbaja]', h.el), e.id);
   f.onsubmit = async ev => {
     ev.preventDefault(); const x = formData(f); const b = $('button.rojo', f); b.disabled = true;
     try {
@@ -5518,7 +6081,7 @@ function htmlLiquidacion(e, r, impresion = false) {
 
 /* ===================== arranque ===================== */
 // Versión de esta copia de la app. Debe coincidir con version.json; al publicar una nueva se suben las dos.
-const APP_VERSION = '88';
+const APP_VERSION = '89';
 /* Actualización automática: la app revisa version.json (archivo pequeño) al abrir, al volver a la app y cada 15 minutos.
    Si hay una versión nueva: si la persona no está escribiendo ni tiene una ventana abierta, recarga sola;
    si está en medio de algo, muestra un aviso con el botón "Actualizar". */
