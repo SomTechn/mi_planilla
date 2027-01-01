@@ -1538,7 +1538,7 @@ function navItems() {
   if (S.admin) it.splice(1, 0, ...(marcaje ? [['#/marcajes', 'Marcajes', ICON.marca, A]] : []), ['#/horarios', 'Horarios', ICON.reloj, A]);
   if (S.supervisor) it.push(['#/asistencia', 'Asistencia', ICON.planilla, 'Supervisión'], ['#/solicitudes', 'Solicitudes', ICON.bandeja, 'Supervisión'], ['#/empleados', 'Empleados', ICON.gente, 'Supervisión'], ['#/vacaciones', 'Vacaciones', ICON.sol, 'Supervisión']);
   if (S.supervisor && marcaje) it.push(['#/marcajes', 'Marcajes', ICON.marca, 'Supervisión']);
-  if (S.supervisor) it.push(['#/horarios', 'Horarios', ICON.reloj, 'Supervisión']);
+  if (S.supervisor) it.push(['#/horarios', 'Horarios', ICON.reloj, 'Supervisión'], ['#/combustible', 'Combustible', ICON.moto, 'Supervisión']);
   if (S.yo && marcaje) it.push(['#/marcar', 'Marcar', ICON.marca, M]);
   if (S.admin && S.susc && !S.susc.empresa?.principal) it.push(['#/suscripcion', 'Suscripción', ICON.prestamo, A]);
   if (S.superadmin) it.push(['#/plataforma', 'Plataforma', ICON.planilla, 'Dueño del servicio']);
@@ -1654,6 +1654,7 @@ async function ruta() {
     if (S.supervisor && p[0] === 'empleado') return vEmpleadoSup(p[1]);
     if ((S.admin || S.supervisor) && p[0] === 'marcajes') return vMarcajes(p[1], p[2], p[3]);
     if ((S.admin || S.supervisor) && p[0] === 'horarios') return vHorarios(p[1]);
+    if (S.supervisor && p[0] === 'combustible') return vCombustible(p[1]);
     if (S.yo && p[0] === 'marcar') return vMarcar();
     if (p[0] === 'pago') return vPagoExtra(p[1]);
     if (S.yo) {
@@ -5875,39 +5876,41 @@ async function historialSolicitudes(cont, { sup }) {
 /* ===================== ADMIN: combustible ===================== */
 async function vCombustible(perId) {
   cargando();
+  const ver = !S.admin; // supervisión: solo ver
   const pers = await q(sb.from('pl_periodos').select('*').eq('tipo', 'salario').order('fecha_inicio', { ascending: false }).limit(12));
   const per = pers.find(p => p.id === perId) || pers.find(p => p.estado === 'abierta') || pers[0];
   if (!per) return shell('<div class="vacio"><b>Sin planillas de salario</b>Crea una planilla para ver el combustible del período.</div>');
   const rg = (await q(sb.rpc('pl_combustible_rango', { p_periodo: per.id })))[0] || { desde: per.fecha_inicio, hasta: per.fecha_fin };
   const [rows, emps, par] = await Promise.all([
     q(sb.from('pl_odometro').select('*').gte('fecha', rg.desde).lte('fecha', rg.hasta).order('fecha')),
-    q(sb.from('pl_empleados').select('id,nombre,recibe_combustible').order('nombre')), parametros()]);
+    ver ? q(sb.rpc('pl_combustible_empleados')) : q(sb.from('pl_empleados').select('id,nombre,recibe_combustible').order('nombre')), parametros()]);
   const cambios = await q(sb.from('pl_odometro_cambios').select('*').order('fecha', { ascending: false })).catch(() => []);
-  const pagosC = await q(sb.from('pl_pagos_extra').select('*, pl_empleados(nombre)').eq('tipo', 'combustible').eq('periodo', per.id).order('numero'));
+  const pagosC = await q(sb.from('pl_pagos_extra').select(ver ? 'id,numero,fecha_pago,detalle,monto,anulado,recibido_en,empleado_id,nombre:datos->>nombre' : '*, pl_empleados(nombre)').eq('tipo', 'combustible').eq('periodo', per.id).order('numero'));
+  if (ver) pagosC.forEach(p => p.datos = { nombre: p.nombre });
   const marcas = await q(sb.from('pl_marcajes').select('empleado_id,fecha,tipo,marcado_en,estado').in('tipo', ['entrada', 'salida']).eq('anulado', false).gte('fecha', rg.desde).lte('fecha', rg.hasta)).catch(() => []);
   const marcaDe = (emp, fecha, tipo) => marcas.find(x => x.empleado_id === emp && x.fecha === fecha && x.tipo === tipo && x.estado !== 'rechazado');
   const lineaMarca = (emp, fecha, tipo) => { const mk = marcaDe(emp, fecha, tipo === 'inicio' ? 'entrada' : 'salida'); return `<div class="tiny" style="color:#0A2A66" title="Hora en que marcó su ${tipo === 'inicio' ? 'entrada' : 'salida'} en Marcar">${tipo === 'inicio' ? 'Entrada' : 'Salida'}: <b>${mk ? hora(mk.marcado_en) : 'sin marcar'}</b>${mk?.estado === 'pendiente' ? ' (por revisar)' : ''}</div>`; };
   const tarifa = +par.tarifa_km || 1.35;
   const ids = [...new Set([...emps.filter(e => e.recibe_combustible).map(e => e.id), ...rows.map(r => r.empleado_id)])];
   const porEmp = id => { const d = {}; rows.filter(r => r.empleado_id === id).forEach(r => (d[r.fecha] = d[r.fecha] || {})[r.tipo] = r); return d; };
-  const celda = (r, emp, fecha, tipo) => r ? `<button class="lnk" data-ed="${r.id}">${N(r.lectura)}</button> ${mapsLink(r.lat, r.lng)}${r.foto_path ? ` <button class="lnk" data-ofoto="${esc(r.foto_path)}" title="Ver foto del odómetro" style="text-decoration:none">${ICON.camara.replace('<svg', '<svg width="16" height="16" style="vertical-align:-3px"')}</button>` : ''}${r.atrasado ? ' <span class="chip warn" style="padding:0 6px">registrado después</span>' : ''}${r.corregido ? ' <span class="chip gris" style="padding:0 6px">corregido</span>' : ''}<div class="tiny muted">Odómetro: ${fdt(r.registrado_en).split(', ').pop()}</div>${lineaMarca(emp, fecha, tipo)}` : (per.estado === 'abierta' ? `<button class="lnk tiny" data-add="${emp}|${fecha}|${tipo}">agregar</button>` : '—') + (marcaDe(emp, fecha, tipo === 'inicio' ? 'entrada' : 'salida') ? lineaMarca(emp, fecha, tipo) : '');
-  const m = shell(`<div class="top"><div><h1>Combustible</h1><div class="muted small">Del ${fc(rg.desde)} al ${fc(rg.hasta)} · lecturas con hora y ubicación · L ${tarifa} por km</div></div>
+  const celda = (r, emp, fecha, tipo) => r ? `${ver ? `<b>${N(r.lectura)}</b>` : `<button class="lnk" data-ed="${r.id}">${N(r.lectura)}</button>`} ${mapsLink(r.lat, r.lng)}${r.foto_path ? ` <button class="lnk" data-ofoto="${esc(r.foto_path)}" title="Ver foto del odómetro" style="text-decoration:none">${ICON.camara.replace('<svg', '<svg width="16" height="16" style="vertical-align:-3px"')}</button>` : ''}${r.atrasado ? ' <span class="chip warn" style="padding:0 6px">registrado después</span>' : ''}${r.corregido ? ' <span class="chip gris" style="padding:0 6px">corregido</span>' : ''}<div class="tiny muted">Odómetro: ${fdt(r.registrado_en).split(', ').pop()}</div>${lineaMarca(emp, fecha, tipo)}` : (per.estado === 'abierta' && !ver ? `<button class="lnk tiny" data-add="${emp}|${fecha}|${tipo}">agregar</button>` : '—') + (marcaDe(emp, fecha, tipo === 'inicio' ? 'entrada' : 'salida') ? lineaMarca(emp, fecha, tipo) : '');
+  const m = shell(`<div class="top"><div><h1>Combustible${ver ? ` <span class="chip gris" style="vertical-align:middle">Solo ver</span> ${ii('Puedes ver las lecturas, fotos y comprobantes. Corregir lecturas y generar comprobantes lo hace administración.', 'Solo ver')}` : ''}</h1><div class="muted small">Del ${fc(rg.desde)} al ${fc(rg.hasta)} · lecturas con hora y ubicación · L ${tarifa} por km</div></div>
       <div class="acc"><select class="inp" id="selp" style="width:auto">${pers.map(p => `<option value="${p.id}" ${p.id === per.id ? 'selected' : ''}>${esc(p.nombre)}</option>`).join('')}</select>
-      <button class="btn ama" id="gencomb">${pagosC.some(p => !p.anulado) ? 'Actualizar comprobantes' : 'Generar comprobantes'}</button>${pagosC.some(p => !p.anulado) ? `<button class="btn borde" id="impc">${ICON.print}Imprimir todos</button>` : ''}</div></div>
+      ${ver ? '' : `<button class="btn ama" id="gencomb">${pagosC.some(p => !p.anulado) ? 'Actualizar comprobantes' : 'Generar comprobantes'}</button>${pagosC.some(p => !p.anulado) ? `<button class="btn borde" id="impc">${ICON.print}Imprimir todos</button>` : ''}`}</div></div>
     <div class="panel" style="margin-bottom:14px"><h3 style="margin-bottom:4px">Comprobantes de combustible</h3><p class="small muted" style="margin:0 0 10px">Se paga aparte de la planilla, en efectivo, el ${fc(per.fecha_pago || per.fecha_fin)}. No aparece en el comprobante de salario.</p>${tablaPagosExtra(pagosC)}</div>
     ${ids.length ? ids.map(id => { const e = emps.find(x => x.id === id); const d = porEmp(id); const km = Object.values(d).reduce((a, x) => a + (x.inicio && x.fin ? +x.fin.lectura - +x.inicio.lectura : 0), 0);
       const fechas = []; for (let f = rg.desde; f <= rg.hasta; f = addDias(f, 1)) if (d[f] || pf(f).getDay() !== 0) fechas.push(f);
-      return `<div class="panel" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><div><h3>${esc(e?.nombre)}</h3><button class="lnk tiny" data-camodo="${id}">Cambio de odómetro</button></div><div style="text-align:right"><span class="num">${N(km)} km</span><div class="small muted">${L(Math.round(km * tarifa))}</div></div></div>
+      return `<div class="panel" style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px"><div><h3>${esc(e?.nombre)}</h3>${ver ? '' : `<button class="lnk tiny" data-camodo="${id}">Cambio de odómetro</button>`}</div><div style="text-align:right"><span class="num">${N(km)} km</span><div class="small muted">${L(Math.round(km * tarifa))}</div></div></div>
         <div style="overflow-x:auto"><table class="t"><thead><tr><th>Fecha</th><th>Inicio</th><th>Fin</th><th class="r">Km</th></tr></thead><tbody>
         ${fechas.map(f => { const x = d[f] || {}; const cam = cambios.find(c => c.empleado_id === id && c.fecha === f); return `<tr><td>${DIAS_LARGO[pf(f).getDay()].slice(0, 3)} ${fc(f)}${cam ? ` <button class="chip" data-vercam="${cam.id}" style="padding:0 6px;border:0;cursor:pointer" title="Ver el cambio de odómetro">odómetro nuevo</button>` : ''}</td><td>${celda(x.inicio, id, f, 'inicio')}</td><td>${celda(x.fin, id, f, 'fin')}</td><td class="r num">${x.inicio && x.fin ? N(+x.fin.lectura - +x.inicio.lectura) : '—'}</td></tr>`; }).join('')}
         </tbody></table></div></div>`; }).join('') : '<div class="vacio"><b>Nadie tiene combustible asignado</b>Marca “Recibe combustible” en la ficha del verificador.</div>'}`);
   $('#selp', m).onchange = e => location.hash = `#/combustible/${e.target.value}`;
-  enlazarPagosExtra(m);
+  if (ver) $$('[data-px]', m).forEach(tr => tr.classList.remove('click')); else enlazarPagosExtra(m);
   $('#impc', m) && ($('#impc', m).onclick = () => imprimirExtra(pagosC.filter(p => !p.anulado)));
-  $('#gencomb', m).onclick = async () => {
+  $('#gencomb', m) && ($('#gencomb', m).onclick = async () => {
     if (!await confirmar('Comprobantes de combustible', `Se calculan los km del ${fc(rg.desde)} al ${fc(rg.hasta)} a L ${tarifa} por km. Los que ya existen y no están confirmados se actualizan.`, 'Generar')) return;
     try { const r = await q(sb.rpc('pl_generar_combustible', { p_periodo: per.id })); const inc = r.detalle.filter(x => +x.incompletos).map(x => `${corto(x.nombre)} (${x.incompletos} día sin fin)`); toast(`${r.generados} comprobante(s) listos${inc.length ? ' · Revisa: ' + inc.join(', ') : ''}`); vCombustible(per.id); } catch (er) { toast(errMsg(er), true); }
-  };
+  });
   $$('[data-ofoto]', m).forEach(b => b.onclick = async () => { const u = (await fotosOdometro([b.dataset.ofoto]))[b.dataset.ofoto]; if (!u) return toast('No se pudo abrir la foto', true); hoja('Foto del odómetro', `<img src="${u}" alt="Foto del odómetro" style="width:100%;border-radius:12px;background:#0A2A66">`, { ancha: true }); });
   $$('[data-ed]', m).forEach(b => b.onclick = () => {
     const r = rows.find(x => x.id === b.dataset.ed);
@@ -5937,10 +5940,10 @@ async function vCombustible(perId) {
     const h = hoja('Cambio de odómetro', `<p style="margin:0 0 6px">Desde el <b>${fc(c.fecha)}</b> usa un odómetro nuevo.</p>
       <p class="small muted" style="margin:0 0 6px">Odómetro anterior: ${c.lectura_anterior != null ? N(c.lectura_anterior) + ' km' : 'sin dato'} · nuevo empezó en ${N(c.lectura_nueva)} km</p>
       <p class="small muted" style="margin:0">${esc(c.nota || '')} · registrado ${fdt(c.registrado_en)}</p>
-      <div class="pie"><button class="btn borde" data-borrar>Quitar este cambio</button></div>`);
-    $('[data-borrar]', h.el).onclick = async () => {
+      ${ver ? '' : '<div class="pie"><button class="btn borde" data-borrar>Quitar este cambio</button></div>'}`);
+    $('[data-borrar]', h.el) && ($('[data-borrar]', h.el).onclick = async () => {
       if (!await confirmar('Quitar cambio de odómetro', 'Las lecturas se volverán a comparar con las del odómetro anterior. Úsalo solo si se registró por error.', 'Quitar')) return;
-      try { await q(sb.from('pl_odometro_cambios').delete().eq('id', c.id)); h.cerrar(); toast('Cambio quitado'); vCombustible(per.id); } catch (er) { toast(errMsg(er), true); } };
+      try { await q(sb.from('pl_odometro_cambios').delete().eq('id', c.id)); h.cerrar(); toast('Cambio quitado'); vCombustible(per.id); } catch (er) { toast(errMsg(er), true); } });
   });
   $$('[data-add]', m).forEach(b => b.onclick = () => {
     const [emp, fecha, tipo] = b.dataset.add.split('|');
@@ -6084,7 +6087,7 @@ function htmlLiquidacion(e, r, impresion = false) {
 
 /* ===================== arranque ===================== */
 // Versión de esta copia de la app. Debe coincidir con version.json; al publicar una nueva se suben las dos.
-const APP_VERSION = '90';
+const APP_VERSION = '91';
 /* Actualización automática: la app revisa version.json (archivo pequeño) al abrir, al volver a la app y cada 15 minutos.
    Si hay una versión nueva: si la persona no está escribiendo ni tiene una ventana abierta, recarga sola;
    si está en medio de algo, muestra un aviso con el botón "Actualizar". */
