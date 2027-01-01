@@ -274,6 +274,7 @@ main.ancho{max-width:none}
 .ii{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1.5px solid currentColor;color:var(--azul2);font:700 11px/1 system-ui;font-style:italic;cursor:help;vertical-align:middle;margin-left:5px;position:relative;background:none;padding:0}
 .ii-pop{position:absolute;z-index:70;background:var(--tinta);color:#fff;font:400 13px/1.45 system-ui;font-style:normal;padding:10px 12px;border-radius:10px;box-shadow:var(--sombra);width:max-content;max-width:min(320px,80vw);text-align:left;left:50%;top:calc(100% + 8px);transform:translateX(-50%);display:none;white-space:normal}
 .ii-pop b{color:#fff}.ii:hover .ii-pop,.ii.abierto .ii-pop{display:block}
+.cp-dato .ii .ii-pop{color:#fff;font-weight:400;text-align:left}
 .fchips{display:flex;align-items:center;gap:6px;min-width:0}
 .fchips-in{display:flex;gap:6px;overflow-x:auto;scroll-behavior:smooth;scrollbar-width:none;flex:1;min-width:0;padding:2px}.fchips-in::-webkit-scrollbar{display:none}
 .fchips-fl{flex:none;width:32px;height:32px;border-radius:50%;border:1px solid var(--linea);background:#fff;color:var(--azul2);display:grid;place-items:center;cursor:pointer;font-size:18px;line-height:1}.fchips-fl:disabled{opacity:.3;cursor:default}
@@ -894,6 +895,8 @@ async function iniciar() {
     S.yo = await q(sb.from('pl_empleados').select('*').eq('user_id', S.user.id).maybeSingle());
     S.autoriza = S.admin ? !!(await q(sb.rpc('pl_puede_autorizar'))) : false;
     S.supervisor = !S.admin && !!(await q(sb.rpc('pl_es_supervisor')));
+    // foto al girar la cabeza (prueba de vida): solo la ve el administrador principal (pl_ve_foto_giro)
+    S.veGiro = S.admin && !!(await q(sb.rpc('pl_ve_foto_giro')).catch(() => false));
     S.par = await parametros().catch(() => ({}));
     if (S.yo) await sb.from('pl_equipo_asignaciones').select('confirmado_en').eq('empleado_id', S.yo.id).is('devuelto_en', null).then(r => { const l = r.data || []; S.nEq = l.length; S.eqPend = l.filter(a => !a.confirmado_en).length; }, () => { });
     S.susc = await q(sb.rpc('pl_mi_suscripcion')).catch(() => null);
@@ -913,7 +916,7 @@ async function iniciar() {
   ruta();
 }
 const inicioRol = () => S.admin ? '#/planillas' : S.supervisor ? '#/asistencia' : S.yo ? '#/mis-pagos' : '#/plataforma';
-async function salir() { await soltarPush(); await sb.auth.signOut(); S.user = null; S.admin = false; S.yo = null; location.hash = ''; pintarLogin(); }
+async function salir() { await soltarPush(); await sb.auth.signOut(); S.user = null; S.admin = false; S.veGiro = false; S.yo = null; location.hash = ''; pintarLogin(); }
 window.salir = salir;
 
 /* ===================== dispositivos y código de acceso =====================
@@ -3885,7 +3888,7 @@ function abrirMarcaje(r, { urls, nombre, ints = [], rsDia = null, recargar }) {
       ${r.hora_original ? `<div class="cp-dato"><span>Hora original</span><span>${fdt(r.hora_original)} · ${esc(r.motivo_edicion || '')}</span></div>` : r.origen === 'admin' ? `<div class="cp-dato"><span>Manual</span><span>${esc(r.motivo_edicion || r.nota || '')}</span></div>` : ''}
       <div class="cp-dato"><span>Estado</span><span>${EST_MK[r.estado] || ''}${r.auto_aprobado ? ' automáticamente' : ''}${r.revisado_en ? ' · ' + fdt(r.revisado_en) : ''}</span></div>
       ${intsDe(r.empleado_id, r.tipo).length && (demora(r) || intsDe(r.empleado_id, r.tipo).length > 1) ? `<div class="cp-dato"><span>Intentos</span><span style="text-align:right">${intsDe(r.empleado_id, r.tipo).map(i => `<div><b>${hora(i.iniciado_en)}</b> <span class="tiny muted">${intTxt(i)}</span></div>`).join('')}${demora(r) && puede && !r.anulado ? `<button type="button" class="btn sm borde" data-usar-int="${new Date(demora(r).iniciado_en).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Tegucigalpa' })}" style="margin-top:6px">Usar la hora del primer intento</button>` : ''}</span></div>` : ''}
-      ${urls[r.foto_giro_path] ? `<div class="cp-dato"><span>Al girar la cabeza</span><span><a href="${urls[r.foto_giro_path]}" target="_blank" rel="noopener"><img src="${urls[r.foto_giro_path]}" alt="Foto al girar la cabeza" class="mk-giro"></a></span></div>` : ''}
+      ${S.veGiro && urls[r.foto_giro_path] ? `<div class="cp-dato"><span>Al girar la cabeza ${ii('Solo tú como administrador puedes ver esta foto. Supervisión y el empleado no la ven.', 'Quién ve esta foto')}</span><span><a href="${urls[r.foto_giro_path]}" target="_blank" rel="noopener"><img src="${urls[r.foto_giro_path]}" alt="Foto al girar la cabeza" class="mk-giro"></a></span></div>` : ''}
       ${r.alertas?.length ? `<div class="cp-dato"><span>Alertas</span><span style="text-align:right">${r.alertas.map(a => `<div>${chipsAlerta([a])} <span class="tiny muted">${esc(ALERTAS_MK[a]?.[1] || '')}</span></div>`).join('')}</span></div>` : ''}
       ${r.distancia_m != null ? `<div class="cp-dato"><span>Distancia a la zona</span><span>${N(r.distancia_m)} m${r.zona_id ? ' · dentro' : ' · fuera'}</span></div>` : ''}
       ${r.origen === 'solicitud' ? `<div class="cp-dato"><span>Solicitud</span><span>${esc(r.motivo_edicion || '')}</span></div>` : ''}
@@ -3929,7 +3932,7 @@ async function vMarcajesDia(fecha) {
   const [ints, hes] = await Promise.all([q(sb.from('pl_marcaje_intentos').select('*').eq('fecha', fecha).order('iniciado_en')).catch(() => []), cargarHeRango(fecha, fecha)]);
   const intTxt = intTxtMk;
   const emps = emps0.filter(e => e.activo);
-  const urls = await urlsFotos(rows.flatMap(r => [r.foto_path, r.foto_giro_path]));
+  const urls = await urlsFotos(rows.flatMap(r => [r.foto_path, S.veGiro ? r.foto_giro_path : null]));
   const val = rows.filter(r => !r.anulado);
   const por = {}; val.forEach(r => (por[r.empleado_id] = por[r.empleado_id] || {})[r.tipo] = r);
   const rs = {}; res.forEach(r => rs[r.empleado_id] = r);
@@ -3999,7 +4002,7 @@ async function vMarcajesEmpleado(empId, perId) {
     cargarHeRango(per.fecha_inicio, per.fecha_fin).then(x => x.filter(h => h.empleado_id === e.id)),
     q(sb.from('pl_vacaciones').select('desde,hasta,tipo').eq('empleado_id', e.id).eq('estado', 'aprobada').lte('desde', per.fecha_fin).gte('hasta', per.fecha_inicio)).catch(() => []),
     q(sb.from('pl_permisos').select('desde,hasta,goce,horas,feriado_id').eq('empleado_id', e.id).eq('estado', 'aprobado').lte('desde', per.fecha_fin).gte('hasta', per.fecha_inicio)).catch(() => [])]);
-  const urls = await urlsFotos(rows.flatMap(r => [r.foto_path, r.foto_giro_path]));
+  const urls = await urlsFotos(rows.flatMap(r => [r.foto_path, S.veGiro ? r.foto_giro_path : null]));
   const propio = !S.admin && S.yo && e.id === S.yo.id;
   const val = rows.filter(r => !r.anulado);
   const porDia = {}; val.forEach(r => (porDia[r.fecha] = porDia[r.fecha] || {})[r.tipo] = r);
@@ -6081,7 +6084,7 @@ function htmlLiquidacion(e, r, impresion = false) {
 
 /* ===================== arranque ===================== */
 // Versión de esta copia de la app. Debe coincidir con version.json; al publicar una nueva se suben las dos.
-const APP_VERSION = '89';
+const APP_VERSION = '90';
 /* Actualización automática: la app revisa version.json (archivo pequeño) al abrir, al volver a la app y cada 15 minutos.
    Si hay una versión nueva: si la persona no está escribiendo ni tiene una ventana abierta, recarga sola;
    si está en medio de algo, muestra un aviso con el botón "Actualizar". */
